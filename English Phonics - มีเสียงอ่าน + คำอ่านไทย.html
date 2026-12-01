@@ -1,0 +1,313 @@
+<html lang="th"><head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Phonics - มีเสียงอ่าน + คำอ่านไทย</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#FFF7ED;color:#1f2937}
+header{background:#FF6B35;color:#fff;padding:18px 16px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;font-size:14px}
+.wrap{max-width:780px;margin:0 auto;padding:14px}
+.search{width:100%;padding:12px 14px;border:2px solid #FFD6B8;border-radius:12px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:2px solid #FFE4C7;border-radius:16px;padding:16px;cursor:pointer}
+.card b{font-size:18px}.card p{font-size:14px;color:#6b7280;margin:6px 0 10px}
+.btn{background:#FF6B35;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700;width:100%;font-size:15px;cursor:pointer}
+.btn2{background:#fff;color:#FF6B35;border:2px solid #FF6B35;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
+.btnAudio{background:#22C55E;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;margin:4px 4px 0 0}
+.btnThai{background:#3B82F6;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;margin:4px 4px 0 0}
+.btnStop{background:#EF4444;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px}
+.lesson{background:#fff;border-radius:16px;padding:18px;margin-top:14px;border:1px solid #FFE4C7}
+.word{padding:14px 0;border-bottom:1px dashed #eee}
+.word strong{font-size:22px}
+.thai{font-size:22px;color:#EA580C;font-weight:800;margin:4px 0}
+.spell{font-size:13px;color:#fff;background:#1F2937;display:inline-block;padding:3px 8px;border-radius:999px}
+.mean{color:#374151;font-size:15px;margin-top:4px}
+.how{color:#6b7280;font-size:13px;margin-top:2px}
+.note{background:#FFFBEB;border:1px solid #FDE68A;padding:12px;border-radius:12px;font-size:15px;line-height:1.8}
+.audioBar{background:#ECFDF5;border:2px solid #86EFAC;padding:12px;border-radius:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+h2{font-size:20px}h3{font-size:17px;color:#C2410C}
+.topbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.hidden{display:none}
+select{padding:8px;border-radius:999px;border:2px solid #ddd;font-weight:700}
+.speaking{outline:3px solid #22C55E;background:#F0FDF4}
+</style></head>
+<body>
+<header><h1>📚 English Phonics + 🔊 เสียงอ่าน</h1><p>กดปุ่มลำโพง ฟังเสียงอังกฤษ + คำอ่านไทย • ทุกคำมีเสียง</p></header>
+<div class="wrap">
+<div id="home" class="hidden">
+<div class="audioBar">🔊 <b>ตั้งค่าเสียง:</b> <label>ความเร็ว <select id="rate"><option value="0.7">ช้า - หัดตาม</option><option value="0.9" selected="">ปกติ</option><option value="1.1">เร็ว</option></select></label> <button class="btnStop" onclick="stopSpeak()">⏹ หยุดเสียง</button> <span style="font-size:13px;color:#666">ถ้าไม่มีเสียง ให้กดอนุญาตเสียงในเบราว์เซอร์ แล้วกดปุ่มลำโพงอีกครั้ง</span></div>
+<input class="search" id="q" placeholder="ค้นหาคำ เช่น แคท, ชิพ, เค้ก, แมว..." oninput="searchWord()" style="margin-top:12px">
+<div id="searchResult"></div>
+<div class="grid" id="books"><div class="card" onclick="openBook(0)"><b>เล่ม 1: ตัวอักษร A-Z</b><p>ชื่อตัวอักษร + เสียง + คำอ่านไทย + เสียงอ่าน</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(1)"><b>เล่ม 2: สระสั้น + คำ CVC</b><p>คำ 3 ตัวอักษร อ่านแบบไทยทุกคำ + เสียง</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(2)"><b>เล่ม 3: สระยาว + Magic e</b><p>e ท้ายคำ ทำให้สระตัวหน้าออกเสียงยาว</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(3)"><b>เล่ม 4: Blends &amp; Digraphs</b><p>ตัวอักษร 2 ตัว 1 เสียง</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(4)"><b>เล่ม 5: เสียงยาก + Diphthongs</b><p>ar er ir or ur / ou ow oi oy</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(5)"><b>เล่ม 6: ประโยค + กฎสะกด</b><p>Sight Words + ประโยค อ่านแบบไทยทุกประโยค</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div></div>
+<div class="lesson"><h2>วิธีใช้เสียง</h2><p>• ปุ่ม <b style="color:#16A34A">🔊 ฟังอังกฤษ</b> = ฟังเสียงเจ้าของภาษา<br>• ปุ่ม <b style="color:#2563EB">🔊 ฟังคำอ่านไทย</b> = ฟังคำอ่านแบบไทย เช่น แคท ชิพ<br>• ปุ่ม <b>▶️ ฟังทั้งบท</b> = อ่านทุกคำในบทนั้นต่อกัน เหมาะกับทบทวนตอนขับรถ / ทำงาน<br>• เลือกความเร็ว <b>ช้า</b> ไว้หัดออกเสียงตาม</p></div>
+</div>
+<div id="detail" class="">
+<div class="topbar"><button class="btn2" onclick="goHome()">← หน้าหลัก</button><button class="btn2" onclick="prevLesson()">← บทก่อน</button><button class="btn2" onclick="nextLesson()">บทถัดไป →</button></div>
+<div id="content"><div class="lesson"><h2>เล่ม 5: เสียงยาก + Diphthongs</h2><p>บทที่ 1 / 2: <b>R-controlled</b></p><div class="note">เจอ r หลังสระ เสียงจะเปลี่ยน</div>
+ <div class="audioBar">▶️ <button class="btnAudio" onclick="speakAll()">ฟังทุกคำในบทนี้</button> <button class="btnStop" onclick="stopSpeak()">⏹ หยุด</button> <label>ความเร็ว <select id="rate2" onchange="document.getElementById('rate').value=this.value"><option value="0.7">ช้า</option><option value="0.9" selected="">ปกติ</option><option value="1.1">เร็ว</option></select></label></div>
+ <h3>คำศัพท์ + คำอ่านไทย + เสียง</h3><div class="word" id="word-0"><strong>car</strong><div class="thai">อ่านว่า คาร์</div><div><span class="spell">C-A-R</span></div><div class="mean">รถ</div><div class="how">แยกเสียง: คา + ร์ = คาร์</div><div><button class="btnAudio" onclick="speakEN('car')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('คาร์')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-1"><strong>star</strong><div class="thai">อ่านว่า สตาร์</div><div><span class="spell">S-T-A-R</span></div><div class="mean">ดาว</div><div class="how">แยกเสียง: ส + ตาร์</div><div><button class="btnAudio" onclick="speakEN('star')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('สตาร์')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-2"><strong>bird</strong><div class="thai">อ่านว่า เบิร์ด</div><div><span class="spell">B-I-R-D</span></div><div class="mean">นก</div><div class="how">แยกเสียง: เบิ + ร์ด = เบิร์ด</div><div><button class="btnAudio" onclick="speakEN('bird')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เบิร์ด')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-3"><strong>girl</strong><div class="thai">อ่านว่า เกิร์ล</div><div><span class="spell">G-I-R-L</span></div><div class="mean">เด็กหญิง</div><div class="how">แยกเสียง: เกิ + ร์ล</div><div><button class="btnAudio" onclick="speakEN('girl')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เกิร์ล')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-4"><strong>fork</strong><div class="thai">อ่านว่า ฟอร์ก</div><div><span class="spell">F-O-R-K</span></div><div class="mean">ส้อม</div><div class="how">แยกเสียง: ฟอ + ร์ก</div><div><button class="btnAudio" onclick="speakEN('fork')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('ฟอร์ก')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-5"><strong>turn</strong><div class="thai">อ่านว่า เทิร์น</div><div><span class="spell">T-U-R-N</span></div><div class="mean">เลี้ยว</div><div class="how">แยกเสียง: เทิ + ร์น</div><div><button class="btnAudio" onclick="speakEN('turn')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เทิร์น')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-6"><strong>nurse</strong><div class="thai">อ่านว่า เนิร์ส</div><div><span class="spell">N-U-R-S-E</span></div><div class="mean">พยาบาล</div><div class="how">แยกเสียง: เนิ + ร์ส</div><div><button class="btnAudio" onclick="speakEN('nurse')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เนิร์ส')">🔊 ฟังคำอ่านไทย</button></div></div><div class="note" style="margin-top:14px">✏️ แบบฝึก: กด 🔊 ฟังอังกฤษ แล้วพูดตาม 3 รอบ จากนั้นปิดคำอ่านไทยแล้วลองอ่านเอง</div></div></div>
+</div>
+</div>
+<script>
+let currentUtterance=null;
+function getRate(){return parseFloat(document.getElementById('rate').value||0.9)}
+function speakText(text, lang){
+  try{ window.speechSynthesis.cancel(); }catch(e){}
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = getRate(); u.pitch = 1;
+  // try pick voice
+  const voices = window.speechSynthesis.getVoices();
+  const v = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0,2)));
+  if(v) u.voice=v;
+  window.speechSynthesis.speak(u);
+  return u;
+}
+function speakEN(text){
+  // handle "hat / hate" -> speak both
+  const parts = text.split('/').map(s=>s.trim()).filter(Boolean);
+  if(parts.length>1){
+    window.speechSynthesis.cancel();
+    parts.forEach((p,i)=>{
+      const u=new SpeechSynthesisUtterance(p); u.lang='en-US'; u.rate=getRate();
+      setTimeout(()=>window.speechSynthesis.speak(u), i*900);
+    });
+  } else {
+    speakText(text,'en-US');
+  }
+}
+function speakTH(text){
+  // clean thai reading: remove " / " etc, keep first reading
+  let t = text.split('/')[0].trim();
+  // remove parentheses
+  t = t.replace(/\(.*?\)/g,'').trim();
+  speakText(t,'th-TH');
+}
+function speakSentence(text){ speakText(text,'en-US'); }
+function stopSpeak(){ try{window.speechSynthesis.cancel();}catch(e){} document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking')); }
+function speakAll(){
+  const b=books[curBook], l=b.lessons[curLesson];
+  window.speechSynthesis.cancel();
+  let idx=0;
+  function next(){
+    if(idx>=l.words.length){return}
+    const w=l.words[idx];
+    const el=document.getElementById('word-'+idx);
+    document.querySelectorAll('.word').forEach(e=>e.classList.remove('speaking'));
+    if(el) el.classList.add('speaking');
+    const u=new SpeechSynthesisUtterance(w[0].split('/')[0].trim());
+    u.lang='en-US'; u.rate=getRate(); u.onend=()=>{setTimeout(()=>{idx++;next()},300)};
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+function esc(s){return s.replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+const books=[
+{id:1,title:"เล่ม 1: ตัวอักษร A-Z",desc:"ชื่อตัวอักษร + เสียง + คำอ่านไทย + เสียงอ่าน",lessons:[
+{title:"A - H",note:"ชื่อตัวอักษร / เสียงโฟนิกส์ ต่างกัน เช่น A ชื่อว่า เอ แต่เสียงคือ แอะ",words:[
+["A a","เอ / เสียง แอะ","ตัวอักษร เอ","apple = แอ๊พ-เพิล • แอปเปิล","แอ + พ + เพิล"],
+["B b","บี / เสียง เบอะ","ตัวอักษร บี","ball = บอล • ลูกบอล","บ + ออ + ล = บอล"],
+["C c","ซี / เสียง เคอะ","ตัวอักษร ซี","cat = แคท • แมว","ค + แอะ + ท = แคท"],
+["D d","ดี / เสียง เดอะ","ตัวอักษร ดี","dog = ด็อก • หมา","ด + ออ + ก = ด็อก"],
+["E e","อี / เสียง เอะ","ตัวอักษร อี","egg = เอ็ก • ไข่","เอ + ก = เอ็ก"],
+["F f","เอฟ / เสียง เฟอะ","ตัวอักษร เอฟ","fish = ฟิช • ปลา","ฟ + อิ + ช = ฟิช"],
+["G g","จี / เสียง เกอะ","ตัวอักษร จี","goat = โกท • แพะ","ก + โอ + ท = โกท"],
+["H h","เอช / เสียง เฮอะ","ตัวอักษร เอช","hat = แฮท • หมวก","ห + แอะ + ท = แฮท"]
+]},
+{title:"I - P",note:"จำสระให้ได้ก่อน: เอ (A) อี (E) ไอ (I) โอ (O) ยู (U)",words:[
+["I i","ไอ / เสียง อิ","ตัวอักษร ไอ","igloo = อิ๊ก-กลู • บ้านน้ำแข็ง","อิ + ก + ลู"],
+["J j","เจ / เสียง เจอะ","ตัวอักษร เจ","juice = จู๊ซ • น้ำผลไม้","จ + อู + ซ = จู๊ซ"],
+["K k","เค / เสียง เคอะ","ตัวอักษร เค","kite = ไคท์ • ว่าว","ค + ไอ + ท์ = ไคท์"],
+["L l","แอล / เสียง เลอะ","ตัวอักษร แอล","lion = ไล-ออน • สิงโต","ไล + ออน"],
+["M m","เอ็ม / เสียง เมอะ","ตัวอักษร เอ็ม","moon = มูน • พระจันทร์","ม + อู + น = มูน"],
+["N n","เอ็น / เสียง เนอะ","ตัวอักษร เอ็น","nose = โนส • จมูก","น + โอ + ส = โนส"],
+["O o","โอ / เสียง ออ","ตัวอักษร โอ","orange = ออ-เร้นจ์ • ส้ม","ออ + เร้นจ์"],
+["P p","พี / เสียง เพอะ","ตัวอักษร พี","pig = พิก • หมู","พ + อิ + ก = พิก"]
+]},
+{title:"Q - Z",note:"Q ต้องคู่กับ u เสมอ อ่านว่า คว",words:[
+["Q q","คิว / เสียง ควอะ","ตัวอักษร คิว","queen = ควีน • ราชินี","คว + อี + น = ควีน"],
+["R r","อาร์ / เสียง เรอะ","ตัวอักษร อาร์","rabbit = แร๊บ-บิท • กระต่าย","แร + บิท"],
+["S s","เอส / เสียง เซอะ","ตัวอักษร เอส","sun = ซัน • พระอาทิตย์","ซ + อั + น = ซัน"],
+["T t","ที / เสียง เทอะ","ตัวอักษร ที","tiger = ไท-เกอร์ • เสือ","ไท + เกอร์"],
+["U u","ยู / เสียง อั","ตัวอักษร ยู","up = อัพ • ขึ้น","อั + พ = อัพ"],
+["V v","วี / เสียง เวอะ","ตัวอักษร วี","violin = ไว-โอ-ลิน • ไวโอลิน","ไว + โอ + ลิน"],
+["W w","ดับ-เบิล-ยู / เสียง วะ","ตัวอักษร ดับเบิลยู","water = วอ-เทอร์ • น้ำ","วอ + เทอร์"],
+["X x","เอ็กซ์ / เสียง เอ็กซ์","ตัวอักษร เอ็กซ์","box = บ็อกซ์ • กล่อง","บ + ออ + กซ์ = บ็อกซ์"],
+["Y y","วาย / เสียง เยอะ","ตัวอักษร วาย","yes = เยส • ใช่","ย + เอ + ส = เยส"],
+["Z z","ซี / เสียง เซอะ","ตัวอักษร ซี","zebra = ซี-บร้า • ม้าลาย","ซี + บร้า"]
+]}
+]},
+{id:2,title:"เล่ม 2: สระสั้น + คำ CVC",desc:"คำ 3 ตัวอักษร อ่านแบบไทยทุกคำ + เสียง",lessons:[
+{title:"สระสั้น a = แอะ",note:"สูตร C-V-C = พยัญชนะ + สระ + พยัญชนะ",words:[
+["cat","แคท","แมว","C-A-T","ค + แอะ + ท = แคท"],
+["bat","แบท","ไม้ตี / ค้างคาว","B-A-T","บ + แอะ + ท = แบท"],
+["hat","แฮท","หมวก","H-A-T","ห + แอะ + ท = แฮท"],
+["map","แมพ","แผนที่","M-A-P","ม + แอะ + พ = แมพ"],
+["jam","แจม","แยม","J-A-M","จ + แอะ + ม = แจม"],
+["fan","แฟน","พัดลม","F-A-N","ฟ + แอะ + น = แฟน"]
+]},
+{title:"สระสั้น e i o u",note:"เปลี่ยนแค่สระกลาง คำก็เปลี่ยนเสียง",words:[
+["pen","เพน","ปากกา","P-E-N","พ + เอะ + น = เพน"],
+["bed","เบด","เตียง","B-E-D","บ + เอะ + ด = เบด"],
+["pig","พิก","หมู","P-I-G","พ + อิ + ก = พิก"],
+["six","ซิกซ์","เลขหก","S-I-X","ซ + อิ + กซ์ = ซิกซ์"],
+["pot","พอท","หม้อ","P-O-T","พ + ออ + ท = พอท"],
+["box","บ็อกซ์","กล่อง","B-O-X","บ + ออ + กซ์ = บ็อกซ์"],
+["cup","คัพ","ถ้วย","C-U-P","ค + อั + พ = คัพ"],
+["sun","ซัน","พระอาทิตย์","S-U-N","ซ + อั + น = ซัน"],
+["bus","บัส","รถเมล์","B-U-S","บ + อั + ส = บัส"],
+["fun","ฟัน","สนุก","F-U-N","ฟ + อั + น = ฟัน"]
+]}
+]},
+{id:3,title:"เล่ม 3: สระยาว + Magic e",desc:"e ท้ายคำ ทำให้สระตัวหน้าออกเสียงยาว",lessons:[
+{title:"Magic e",note:"cap (แคพ) + e = cape (เคพ) / kit + e = kite (ไคท์)",words:[
+["cake","เค้ก","เค้ก","C-A-K-E","เค้ + ก = เค้ก"],
+["name","เนม","ชื่อ","N-A-M-E","เน + ม = เนม"],
+["lake","เลค","ทะเลสาบ","L-A-K-E","เล + ค = เลค"],
+["bike","ไบค์","จักรยาน","B-I-K-E","ไบ + ค์ = ไบค์"],
+["five","ไฟว์","เลขห้า","F-I-V-E","ไฟ + ว์ = ไฟว์"],
+["home","โฮม","บ้าน","H-O-M-E","โฮ + ม = โฮม"],
+["nose","โนส","จมูก","N-O-S-E","โน + ส = โนส"],
+["cube","คิวบ์","ลูกบาศก์","C-U-B-E","คิว + บ์ = คิวบ์"]
+]},
+{title:"เทียบสระสั้น vs สระยาว",note:"อ่านคู่เทียบกัน จะจำได้เร็วขึ้น",words:[
+["hat / hate","แฮท / เฮท","หมวก / เกลียด","HAT / HATE","แอะ vs เอ (ยาว)"],
+["pin / pine","พิน / ไพน์","เข็มหมุด / ต้นสน","PIN / PINE","อิ vs ไอ (ยาว)"],
+["cub / cube","คับ / คิวบ์","ลูกสัตว์ / ลูกบาศก์","CUB / CUBE","อั vs คิว (ยาว)"],
+["pet / Pete","เพท / พีท","สัตว์เลี้ยง / ชื่อพีท","PET / PETE","เอะ vs อี (ยาว)"]
+]}
+]},
+{id:4,title:"เล่ม 4: Blends & Digraphs",desc:"ตัวอักษร 2 ตัว 1 เสียง",lessons:[
+{title:"Digraphs sh ch th ph wh",note:"sh = ช / ch = ช / th มี 2 เสียง / ph = ฟ / wh = ว",words:[
+["ship","ชิพ","เรือ","S-H-I-P","ช + อิ + พ = ชิพ"],
+["fish","ฟิช","ปลา","F-I-S-H","ฟ + อิ + ช = ฟิช"],
+["chair","แชร์","เก้าอี้","C-H-A-I-R","แช + ร์"],
+["chin","ชิน","คาง","C-H-I-N","ช + อิน = ชิน"],
+["this","ดิส","นี้ (เสียงสั่น)","T-H-I-S","ดิ + ส = ดิส"],
+["that","แดท","นั้น (เสียงสั่น)","T-H-A-T","แด + ท = แดท"],
+["think","ธิงค์","คิด (เสียงไม่สั่น)","T-H-I-N-K","ธิง + ค์"],
+["thank","แธงค์","ขอบคุณ","T-H-A-N-K","แธง + ค์"],
+["phone","โฟน","โทรศัพท์","P-H-O-N-E","โฟ + น = โฟน"],
+["photo","โฟ-โต้","รูปถ่าย","P-H-O-T-O","โฟ + โต้"],
+["whale","เวล","ปลาวาฬ","W-H-A-L-E","เว + ล = เวล"],
+["white","ไวท์","สีขาว","W-H-I-T-E","ไว + ท์ = ไวท์"]
+]},
+{title:"Blends",note:"ออกเสียง 2 ตัวควบกันเร็วๆ",words:[
+["black","แบล็ก","สีดำ","B-L-A-C-K","แบล + ก = แบล็ก"],
+["clock","คล็อก","นาฬิกา","C-L-O-C-K","คลอ + ก = คล็อก"],
+["flag","แฟล็ก","ธง","F-L-A-G","แฟล + ก = แฟล็ก"],
+["crab","แครบ","ปู","C-R-A-B","แคร + บ = แครบ"],
+["drum","ดรัม","กลอง","D-R-U-M","ดรั + ม = ดรัม"],
+["frog","ฟร็อก","กบ","F-R-O-G","ฟรอ + ก = ฟร็อก"],
+["stop","สต็อพ","หยุด","S-T-O-P","ส + ต็อพ = สต็อพ"],
+["star","สตาร์","ดาว","S-T-A-R","ส + ตาร์ = สตาร์"],
+["swim","สวิม","ว่ายน้ำ","S-W-I-M","ส + วิม = สวิม"]
+]}
+]},
+{id:5,title:"เล่ม 5: เสียงยาก + Diphthongs",desc:"ar er ir or ur / ou ow oi oy",lessons:[
+{title:"R-controlled",note:"เจอ r หลังสระ เสียงจะเปลี่ยน",words:[
+["car","คาร์","รถ","C-A-R","คา + ร์ = คาร์"],
+["star","สตาร์","ดาว","S-T-A-R","ส + ตาร์"],
+["bird","เบิร์ด","นก","B-I-R-D","เบิ + ร์ด = เบิร์ด"],
+["girl","เกิร์ล","เด็กหญิง","G-I-R-L","เกิ + ร์ล"],
+["fork","ฟอร์ก","ส้อม","F-O-R-K","ฟอ + ร์ก"],
+["turn","เทิร์น","เลี้ยว","T-U-R-N","เทิ + ร์น"],
+["nurse","เนิร์ส","พยาบาล","N-U-R-S-E","เนิ + ร์ส"]
+]},
+{title:"Diphthongs + oo",note:"oo มี 2 เสียง: สั้น book / ยาว moon",words:[
+["cloud","คลาวด์","เมฆ","C-L-O-U-D","คลา + วด์ = คลาวด์"],
+["mouth","เมาธ์","ปาก","M-O-U-T-H","เมา + ธ์"],
+["cow","คาว","วัว","C-O-W","คา + ว = คาว"],
+["now","นาว","ตอนนี้","N-O-W","นา + ว = นาว"],
+["coin","คอยน์","เหรียญ","C-O-I-N","คอย + น์"],
+["boy","บอย","เด็กชาย","B-O-Y","บอ + ย = บอย"],
+["book","บุ๊ก","หนังสือ","B-O-O-K","บุ + ก = บุ๊ก (สั้น)"],
+["look","ลุ๊ก","มอง","L-O-O-K","ลุ + ก = ลุ๊ก (สั้น)"],
+["moon","มูน","พระจันทร์","M-O-O-N","มู + น = มูน (ยาว)"],
+["food","ฟู้ด","อาหาร","F-O-O-D","ฟู + ด = ฟู้ด (ยาว)"],
+["rain","เรน","ฝน","R-A-I-N","เร + น = เรน"],
+["day","เดย์","วัน","D-A-Y","เด + ย์ = เดย์"],
+["see","ซี","เห็น","S-E-E","ซี"],
+["boat","โบ๊ท","เรือ","B-O-A-T","โบ + ท = โบ๊ท"]
+]}
+]},
+{id:6,title:"เล่ม 6: ประโยค + กฎสะกด",desc:"Sight Words + ประโยค อ่านแบบไทยทุกประโยค",lessons:[
+{title:"Sight Words 30 คำ",note:"คำเหล่านี้เจอบ่อยที่สุด จำคำอ่านไทยให้คล่อง",words:[
+["the","เดอะ","คำนำหน้านาม","THE","เดอ + ะ"],
+["and","แอนด์","และ","A-N-D","แอน + ด์"],
+["is","อิส","คือ / เป็น","I-S","อิ + ส"],
+["you","ยู","คุณ","Y-O-U","ยู"],
+["that","แดท","นั้น","T-H-A-T","แด + ท"],
+["it","อิท","มัน","I-T","อิ + ท"],
+["he","ฮี","เขา (ชาย)","H-E","ฮี"],
+["was","วอส","เคยเป็น","W-A-S","วอ + ส"],
+["for","ฟอร์","สำหรับ","F-O-R","ฟอ + ร์"],
+["on","ออน","บน","O-N","ออ + น"],
+["are","อาร์","คือ (พหูพจน์)","A-R-E","อาร์"],
+["with","วิธ","กับ","W-I-T-H","วิ + ธ"],
+["they","เดย์","พวกเขา","T-H-E-Y","เด + ย์"],
+["have","แฮฟ","มี","H-A-V-E","แฮ + ฟ"],
+["from","ฟรอม","จาก","F-R-O-M","ฟรอ + ม"],
+["this","ดิส","นี้","T-H-I-S","ดิ + ส"],
+["said","เซด","พูด (อดีต)","S-A-I-D","เซ + ด"],
+["will","วิล","จะ","W-I-L-L","วิ + ล"],
+["about","อะ-เบาท์","เกี่ยวกับ","A-B-O-U-T","อะ + เบาท์"],
+["when","เวน","เมื่อไหร่","W-H-E-N","เว + น"]
+]},
+{title:"อ่านประโยค + กฎสะกด",note:"กดฟังประโยค แล้วพูดตาม",words:[
+["I see a cat.","ไอ ซี อะ แคท","ฉันเห็นแมว","-","ไอ (ฉัน) ซี (เห็น) อะ (หนึ่ง) แคท (แมว)"],
+["The dog is big.","เดอะ ด็อก อิส บิก","หมาใหญ่","-","เดอะ ด็อก อิส บิก"],
+["I like red apples.","ไอ ไลก์ เรด แอ๊พ-เพิลส์","ฉันชอบแอปเปิลแดง","-","ไอ ไลก์ เรด แอ๊พ-เพิลส์"],
+["She can run fast.","ชี แคน รัน ฟาสต์","เธอวิ่งเร็ว","-","ชี แคน รัน ฟาสต์"],
+["We play every day.","วี เพลย์ เอฟ-วรี่ เดย์","เราเล่นทุกวัน","-","วี เพลย์ เอฟ-วรี่ เดย์"],
+["I can swim.","ไอ แคน สวิม","ฉันว่ายน้ำได้","-","ไอ แคน สวิม"]
+]}
+]}
+];
+let curBook=0, curLesson=0;
+function renderBooks(){
+ document.getElementById('books').innerHTML=books.map((b,i)=>`<div class="card" onclick="openBook(${i})"><b>${b.title}</b><p>${b.desc}</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div>`).join('');
+}
+function openBook(i){curBook=i;curLesson=0;document.getElementById('home').classList.add('hidden');document.getElementById('detail').classList.remove('hidden');renderLesson();window.scrollTo(0,0)}
+function goHome(){stopSpeak();document.getElementById('home').classList.remove('hidden');document.getElementById('detail').classList.add('hidden')}
+function renderLesson(){
+ const b=books[curBook], l=b.lessons[curLesson];
+ document.getElementById('content').innerHTML=`<div class="lesson"><h2>${b.title}</h2><p>บทที่ ${curLesson+1} / ${b.lessons.length}: <b>${l.title}</b></p><div class="note">${l.note}</div>
+ <div class="audioBar">▶️ <button class="btnAudio" onclick="speakAll()">ฟังทุกคำในบทนี้</button> <button class="btnStop" onclick="stopSpeak()">⏹ หยุด</button> <label>ความเร็ว <select id="rate2" onchange="document.getElementById('rate').value=this.value"><option value="0.7">ช้า</option><option value="0.9" selected>ปกติ</option><option value="1.1">เร็ว</option></select></label></div>
+ <h3>คำศัพท์ + คำอ่านไทย + เสียง</h3>${l.words.map((w,idx)=>`<div class="word" id="word-${idx}"><strong>${w[0]}</strong><div class="thai">อ่านว่า ${w[1]}</div><div><span class="spell">${w[3]}</span></div><div class="mean">${w[2]}</div><div class="how">แยกเสียง: ${w[4]}</div><div><button class="btnAudio" onclick="speakEN('${esc(w[0])}')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('${esc(w[1])}')">🔊 ฟังคำอ่านไทย</button></div></div>`).join('')}<div class="note" style="margin-top:14px">✏️ แบบฝึก: กด 🔊 ฟังอังกฤษ แล้วพูดตาม 3 รอบ จากนั้นปิดคำอ่านไทยแล้วลองอ่านเอง</div></div>`;
+ // sync rate selects
+ const r2=document.getElementById('rate2'); if(r2) r2.value=document.getElementById('rate').value;
+}
+function nextLesson(){stopSpeak();const b=books[curBook]; if(curLesson<b.lessons.length-1){curLesson++;renderLesson()} else if(curBook<books.length-1){openBook(curBook+1)} else alert('จบครบ 6 เล่มแล้ว เก่งมาก!')}
+function prevLesson(){stopSpeak();if(curLesson>0){curLesson--;renderLesson()} else if(curBook>0){openBook(curBook-1)}}
+function searchWord(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const box=document.getElementById('searchResult');
+ if(!q){box.innerHTML='';return}
+ let found=[];
+ books.forEach(b=>b.lessons.forEach(l=>l.words.forEach(w=>{if(w[0].toLowerCase().includes(q)||w[1].includes(q)||w[2].includes(q)) found.push(w)})));
+ box.innerHTML=found.length?`<div class="lesson"><h3>ผลค้นหา (${found.length})</h3>${found.map(w=>`<div class="word"><strong>${w[0]}</strong><div class="thai">อ่านว่า ${w[1]}</div><div class="mean">${w[2]}</div><div><button class="btnAudio" onclick="speakEN('${esc(w[0])}')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('${esc(w[1])}')">🔊 ฟังคำอ่านไทย</button></div></div>`).join('')}</div>`:`<div class="lesson">ไม่เจอคำนี้ ลองค้น แคท / ชิพ / เค้ก / แมว</div>`;
+}
+if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged=()=>{}; }
+renderBooks();
+</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
+</body></html>
