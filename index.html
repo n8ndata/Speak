@@ -1388,6 +1388,7 @@
       flashcardIndex: 0,
       flashcardFlipped: false,
       isPlayingDialogue: false,
+      speechSessionId: 0,
       activeSpeakingBtnId: null,
       activeDialogueItemId: null,
     };
@@ -1448,17 +1449,163 @@
      * =========================================================================
      */
     let systemVoices = [];
+    let activeFallbackAudio = null;
+    let speechResumeTimer = null;
 
     function loadSystemVoices() {
       if ('speechSynthesis' in window) {
-        systemVoices = window.speechSynthesis.getVoices() || [];
+        try {
+          const voices = window.speechSynthesis.getVoices() || [];
+          // Chrome ว่างชั่วคราวตอน voices โหลดแบบ async อย่า overwrite ของเดิมที่ดีอยู่แล้ว
+          if (voices.length) systemVoices = voices;
+        } catch (e) {}
+      }
+      return systemVoices;
+    }
+
+    /**
+     * เสียงของอุปกรณ์โหลดแบบ async (Chrome/Android/iOS ส่งรายการเสียงว่างตอนเปิดหน้า
+     * แล้วค่อยมี voiceschanged ตามมาทีหลัง) — รอให้เสียงพร้อมก่อนพูด แทนที่จะใช้
+     * cache ว่าง ๆ จน utterance เงียบโดยไม่มี error
+     */
+    function ensureVoices(timeoutMs = 800) {
+      loadSystemVoices();
+      if (systemVoices.length) return Promise.resolve(systemVoices);
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.addEventListener) {
+        return Promise.resolve(systemVoices);
+      }
+      return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          try {
+            window.speechSynthesis.removeEventListener('voiceschanged', onVoicesChanged);
+          } catch (e) {}
+          resolve(loadSystemVoices());
+        };
+        const onVoicesChanged = () => {
+          if (loadSystemVoices().length) finish();
+        };
+        try {
+          window.speechSynthesis.addEventListener('voiceschanged', onVoicesChanged);
+        } catch (e) {
+          finish();
+          return;
+        }
+        setTimeout(finish, timeoutMs);
+      });
+    }
+
+    function stopFallbackAudio() {
+      if (!activeFallbackAudio) return;
+      const audio = activeFallbackAudio;
+      activeFallbackAudio = null;
+      // ปลด promise ที่กำลังรอไฟล์เสียงอยู่ ไม่งั้นลำดับบทสนทนาจะค้างตลอดกาล
+      if (typeof audio._finish === 'function') audio._finish(false);
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch (e) {}
+    }
+
+    function stopSpeechResumeKeepAlive() {
+      if (speechResumeTimer) {
+        clearInterval(speechResumeTimer);
+        speechResumeTimer = null;
       }
     }
 
-    function findBestVoice(langTag) {
-      if (!systemVoices.length && 'speechSynthesis' in window) {
-        systemVoices = window.speechSynthesis.getVoices() || [];
+    // Chrome จะหยุดพูดกลางคันเองกับ utterance ยาว ๆ ให้ resume เป็นระยะกันเสียงตัด
+    function startSpeechResumeKeepAlive() {
+      stopSpeechResumeKeepAlive();
+      speechResumeTimer = setInterval(() => {
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+      }, 5000);
+    }
+
+    function chunkTextForOnlineTts(text, maxLength = 180) {
+      const clean = String(text || '').trim().replace(/\s+/g, ' ');
+      const chunks = [];
+      let rest = clean;
+      while (rest.length > maxLength) {
+        let cut = rest.lastIndexOf(' ', maxLength);
+        if (cut < 80) cut = maxLength;
+        chunks.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
       }
+      if (rest) chunks.push(rest);
+      return chunks.filter(Boolean);
+    }
+
+    /**
+     * เสียงสำรองออนไลน์: ใช้เมื่อเครื่องไม่มีเสียงภาษานั้นติดอยู่เลย
+     * (เช่น มือถือที่ไม่ได้ลงแพ็กเกจเสียงไทย, iOS, เบราว์เซอร์ในแอป LINE/Facebook)
+     * เสียงเริ่มต้นของเครื่องอ่านตัวอักษรต่างภาษามักไม่ออกเสียงเลย จึงสลับมาใช้ไฟล์เสียงจาก TTS ออนไลน์
+     */
+    async function speakWithGoogleTts(text, lang, btnId, cardItemId, sessionId) {
+      const tl = String(lang || 'en').toLowerCase().startsWith('th') ? 'th' : 'en';
+      const chunks = chunkTextForOnlineTts(text);
+      if (!chunks.length) return;
+
+      setVisualSpeechIndicators(btnId, cardItemId);
+      let playedAny = false;
+
+      for (const chunk of chunks) {
+        if (sessionId !== undefined && sessionId !== state.speechSessionId) break;
+        const ok = await new Promise((resolve) => {
+          let settled = false;
+          const done = (value) => {
+            if (settled) return;
+            settled = true;
+            resolve(value);
+          };
+          try {
+            const url =
+              'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&q=' +
+              encodeURIComponent(chunk) +
+              '&tl=' +
+              tl;
+            const audio = new Audio(url);
+            audio._finish = done;
+            activeFallbackAudio = audio;
+            audio.preload = 'auto';
+            try {
+              audio.playbackRate = state.speechRate;
+            } catch (e) {}
+            audio.onended = () => {
+              if (activeFallbackAudio === audio) activeFallbackAudio = null;
+              done(true);
+            };
+            audio.onerror = () => {
+              if (activeFallbackAudio === audio) activeFallbackAudio = null;
+              done(false);
+            };
+            const playPromise = audio.play();
+            if (playPromise && playPromise.catch) playPromise.catch(() => done(false));
+          } catch (e) {
+            done(false);
+          }
+        });
+        if (ok) playedAny = true;
+        if (sessionId !== undefined && sessionId !== state.speechSessionId) break;
+        await new Promise((r) => setTimeout(r, 120));
+      }
+
+      if (!playedAny && sessionId === state.speechSessionId) {
+        showTtsBanner(
+          'อุปกรณ์นี้ไม่มีเสียงอ่านติดเครื่อง และเล่นเสียงออนไลน์สำรองไม่ได้ครับ ลองเปิดผ่าน Google Chrome โดยตรง (เลี่ยงเบราว์เซอร์ในแอป LINE/Facebook) และต่ออินเทอร์เน็ตไว้ครับ'
+        );
+      }
+      if (state.activeSpeakingBtnId === btnId) clearVisualSpeechIndicators();
+    }
+
+    function findBestVoice(langTag) {
+      loadSystemVoices();
       const lowerTag = langTag.toLowerCase().replace('_', '-');
       const shortLang = lowerTag.split('-')[0];
 
@@ -1520,6 +1667,9 @@
 
     function stopSpeech() {
       state.isPlayingDialogue = false;
+      state.speechSessionId += 1;
+      stopFallbackAudio();
+      stopSpeechResumeKeepAlive();
       if ('speechSynthesis' in window) {
         try {
           window.speechSynthesis.cancel();
@@ -1544,72 +1694,102 @@
 
     /**
      * Speak text in English ('en-US') or Thai ('th-TH') with graceful fallback
+     *
+     * หมายเหตุสำคัญ: เว็บนี้ไม่มีไฟล์เสียง MP3 — เสียงสร้างจากเครื่องของผู้เปิดเว็บเอง
+     * ดังนั้น "เปิดบนคอมตัวเองดัง แต่ขึ้นโฮสต์แล้วเงียบ" ไม่ได้แปลว่าโฮสต์ลบเสียง
+     * แต่แปลว่าเครื่อง/เบราว์เซอร์ที่เปิดออนไลน์ไม่มีแพ็กเกจเสียงภาษานั้น,
+     * รายการเสียงยังโหลดไม่เสร็จ, หรือติดบั๊ก cancel() ของ Chrome จึงต้อง:
+     * 1) โหลดรายการเสียงสดใหม่ทุกครั้งที่กด และรอ voiceschanged สั้น ๆ
+     * 2) เว้นจังหวะสั้น ๆ หลัง cancel() ถ้ามีเสียงค้างอยู่ (Chrome เสียงหายถ้าสั่งพูดทันที)
+     * 3) ถ้าเครื่องไม่มีเสียงภาษานั้นเลย สลับไปใช้เสียงออนไลน์แทนเสียงเริ่มต้น
+     *    (เสียงเริ่มต้นอ่านคนละภาษามักไม่ออกเสียงเลย — นี่คือสาเหตุเงียบที่เจอบ่อยสุด)
      */
-    function speakPhrase(text, lang = 'en-US', btnId = null, cardItemId = null, keepSequence = false) {
-      return new Promise((resolve) => {
-        if (!text || !String(text).trim()) {
-          resolve();
-          return;
-        }
+    async function speakPhrase(text, lang = 'en-US', btnId = null, cardItemId = null, keepSequence = false) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
 
-        if (!('speechSynthesis' in window)) {
-          showTtsBanner(
-            'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับระบบอ่านออกเสียงอัตโนมัติ (Web Speech API) คุณสามารถฝึกอ่านจากช่องคำอ่านเทียบเสียงไทยได้ทันทีครับ'
-          );
-          resolve();
-          return;
-        }
-
-        if (!keepSequence) {
-          state.isPlayingDialogue = false;
-          syncDialoguePlayButton();
+      if (!keepSequence) {
+        state.isPlayingDialogue = false;
+        state.speechSessionId += 1;
+        syncDialoguePlayButton();
+        stopFallbackAudio();
+        stopSpeechResumeKeepAlive();
+        if ('speechSynthesis' in window) {
           try {
+            const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
             window.speechSynthesis.cancel();
+            // Chrome: cancel() แล้ว speak() วินาทีเดียวกันทำให้ utterance แรกเงียบหาย
+            if (wasBusy) await new Promise((r) => setTimeout(r, 90));
           } catch (e) {}
         }
+      }
+      const sessionId = state.speechSessionId;
 
-        const matchedVoice = findBestVoice(lang);
-        if (!matchedVoice && systemVoices.length > 0) {
-          const isThai = lang.toLowerCase().startsWith('th');
-          showTtsBanner(
-            isThai
-              ? 'ไม่พบแพ็กเกจเสียงภาษาไทย (th-TH) ในอุปกรณ์นี้ ระบบจะใช้เสียงเริ่มต้นแทน แนะนำเปิดผ่าน Google Chrome หรือ Microsoft Edge เพื่อเสียงอ่านที่สมบูรณ์ครับ'
-              : 'ไม่พบแพ็กเกจเสียงภาษาอังกฤษ (en-US) ในอุปกรณ์นี้ ระบบจะใช้เสียงเริ่มต้นแทนครับ'
-          );
-        }
+      // เบราว์เซอร์บางตัวไม่มี Web Speech API เลย (เบราว์เซอร์ในแอปแชต/โซเชียล, เบราว์เซอร์เก่า)
+      if (!('speechSynthesis' in window)) {
+        await speakWithGoogleTts(cleanText, lang, btnId, cardItemId, sessionId);
+        return;
+      }
+
+      // รายการเสียงมาถึงไม่พร้อมกัน — รอ voiceschanged แทนการพูดด้วย cache ว่าง
+      await ensureVoices();
+      if (sessionId !== state.speechSessionId) return;
+
+      const matchedVoice = findBestVoice(lang);
+      if (!matchedVoice) {
+        await speakWithGoogleTts(cleanText, lang, btnId, cardItemId, sessionId);
+        return;
+      }
+
+      hideTtsBanner();
+
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = (useFallback) => {
+          if (settled) return;
+          settled = true;
+          stopSpeechResumeKeepAlive();
+          if (state.activeSpeakingBtnId === btnId) clearVisualSpeechIndicators();
+          if (useFallback && sessionId === state.speechSessionId) {
+            // รอเสียงสำรองจบก่อน resolve เพื่อให้ลำดับบทสนทนา/สะกดคำไม่ทับกัน
+            speakWithGoogleTts(cleanText, lang, btnId, cardItemId, sessionId).then(resolve, resolve);
+          } else {
+            resolve();
+          }
+        };
 
         try {
-          const utterance = new SpeechSynthesisUtterance(String(text).trim());
-          utterance.lang = matchedVoice ? matchedVoice.lang : lang;
-          if (matchedVoice) utterance.voice = matchedVoice;
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          utterance.lang = matchedVoice.lang;
+          utterance.voice = matchedVoice;
           utterance.rate = state.speechRate;
           utterance.pitch = 1.0;
+          utterance.volume = 1.0;
 
           utterance.onstart = () => {
             setVisualSpeechIndicators(btnId, cardItemId);
           };
 
-          utterance.onend = () => {
-            if (state.activeSpeakingBtnId === btnId) {
-              clearVisualSpeechIndicators();
-            }
-            resolve();
-          };
+          utterance.onend = () => finish(false);
 
           utterance.onerror = (ev) => {
-            if (state.activeSpeakingBtnId === btnId) {
-              clearVisualSpeechIndicators();
+            const errName = ev && ev.error ? ev.error : '';
+            if (errName === 'interrupted' || errName === 'canceled') {
+              finish(false);
+              return;
             }
-            if (ev && ev.error && ev.error !== 'interrupted' && ev.error !== 'canceled') {
-              showTtsBanner('ไม่สามารถเล่นเสียงได้ในขณะนี้ กรุณากดปุ่มฟังเสียงอีกครั้งครับ');
-            }
-            resolve();
+            console.warn('SpeechSynthesis error, falling back to online audio:', errName);
+            finish(true);
           };
 
+          try {
+            window.speechSynthesis.resume();
+          } catch (e) {}
           window.speechSynthesis.speak(utterance);
+          startSpeechResumeKeepAlive();
         } catch (err) {
-          clearVisualSpeechIndicators();
-          resolve();
+          console.warn('SpeechSynthesis failed, falling back to online audio:', err);
+          finish(true);
         }
       });
     }
@@ -2741,9 +2921,12 @@
       loadSystemVoices();
 
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = () => {
-          loadSystemVoices();
-        };
+        // ใช้ addEventListener แทนการทับ onvoiceschanged เพื่อไม่ชนกับ listener อื่น
+        try {
+          window.speechSynthesis.addEventListener('voiceschanged', loadSystemVoices);
+        } catch (e) {
+          window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+        }
       }
 
       updateAllProgressMeters();
