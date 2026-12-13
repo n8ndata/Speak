@@ -1,313 +1,2756 @@
-<html lang="th"><head><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>English Phonics - มีเสียงอ่าน + คำอ่านไทย</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#FFF7ED;color:#1f2937}
-header{background:#FF6B35;color:#fff;padding:18px 16px;text-align:center;position:sticky;top:0;z-index:10}
-header h1{margin:0;font-size:22px}header p{margin:6px 0 0;font-size:14px}
-.wrap{max-width:780px;margin:0 auto;padding:14px}
-.search{width:100%;padding:12px 14px;border:2px solid #FFD6B8;border-radius:12px;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
-.card{background:#fff;border:2px solid #FFE4C7;border-radius:16px;padding:16px;cursor:pointer}
-.card b{font-size:18px}.card p{font-size:14px;color:#6b7280;margin:6px 0 10px}
-.btn{background:#FF6B35;color:#fff;border:0;padding:10px 14px;border-radius:999px;font-weight:700;width:100%;font-size:15px;cursor:pointer}
-.btn2{background:#fff;color:#FF6B35;border:2px solid #FF6B35;padding:8px 14px;border-radius:999px;font-weight:700;cursor:pointer}
-.btnAudio{background:#22C55E;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;margin:4px 4px 0 0}
-.btnThai{background:#3B82F6;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px;margin:4px 4px 0 0}
-.btnStop{background:#EF4444;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14px}
-.lesson{background:#fff;border-radius:16px;padding:18px;margin-top:14px;border:1px solid #FFE4C7}
-.word{padding:14px 0;border-bottom:1px dashed #eee}
-.word strong{font-size:22px}
-.thai{font-size:22px;color:#EA580C;font-weight:800;margin:4px 0}
-.spell{font-size:13px;color:#fff;background:#1F2937;display:inline-block;padding:3px 8px;border-radius:999px}
-.mean{color:#374151;font-size:15px;margin-top:4px}
-.how{color:#6b7280;font-size:13px;margin-top:2px}
-.note{background:#FFFBEB;border:1px solid #FDE68A;padding:12px;border-radius:12px;font-size:15px;line-height:1.8}
-.audioBar{background:#ECFDF5;border:2px solid #86EFAC;padding:12px;border-radius:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
-h2{font-size:20px}h3{font-size:17px;color:#C2410C}
-.topbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.hidden{display:none}
-select{padding:8px;border-radius:999px;border:2px solid #ddd;font-weight:700}
-.speaking{outline:3px solid #22C55E;background:#F0FDF4}
-</style></head>
-<body>
-<header><h1>📚 English Phonics + 🔊 เสียงอ่าน</h1><p>กดปุ่มลำโพง ฟังเสียงอังกฤษ + คำอ่านไทย • ทุกคำมีเสียง</p></header>
-<div class="wrap">
-<div id="home" class="hidden">
-<div class="audioBar">🔊 <b>ตั้งค่าเสียง:</b> <label>ความเร็ว <select id="rate"><option value="0.7">ช้า - หัดตาม</option><option value="0.9" selected="">ปกติ</option><option value="1.1">เร็ว</option></select></label> <button class="btnStop" onclick="stopSpeak()">⏹ หยุดเสียง</button> <span style="font-size:13px;color:#666">ถ้าไม่มีเสียง ให้กดอนุญาตเสียงในเบราว์เซอร์ แล้วกดปุ่มลำโพงอีกครั้ง</span></div>
-<input class="search" id="q" placeholder="ค้นหาคำ เช่น แคท, ชิพ, เค้ก, แมว..." oninput="searchWord()" style="margin-top:12px">
-<div id="searchResult"></div>
-<div class="grid" id="books"><div class="card" onclick="openBook(0)"><b>เล่ม 1: ตัวอักษร A-Z</b><p>ชื่อตัวอักษร + เสียง + คำอ่านไทย + เสียงอ่าน</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(1)"><b>เล่ม 2: สระสั้น + คำ CVC</b><p>คำ 3 ตัวอักษร อ่านแบบไทยทุกคำ + เสียง</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(2)"><b>เล่ม 3: สระยาว + Magic e</b><p>e ท้ายคำ ทำให้สระตัวหน้าออกเสียงยาว</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(3)"><b>เล่ม 4: Blends &amp; Digraphs</b><p>ตัวอักษร 2 ตัว 1 เสียง</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(4)"><b>เล่ม 5: เสียงยาก + Diphthongs</b><p>ar er ir or ur / ou ow oi oy</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div><div class="card" onclick="openBook(5)"><b>เล่ม 6: ประโยค + กฎสะกด</b><p>Sight Words + ประโยค อ่านแบบไทยทุกประโยค</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div></div>
-<div class="lesson"><h2>วิธีใช้เสียง</h2><p>• ปุ่ม <b style="color:#16A34A">🔊 ฟังอังกฤษ</b> = ฟังเสียงเจ้าของภาษา<br>• ปุ่ม <b style="color:#2563EB">🔊 ฟังคำอ่านไทย</b> = ฟังคำอ่านแบบไทย เช่น แคท ชิพ<br>• ปุ่ม <b>▶️ ฟังทั้งบท</b> = อ่านทุกคำในบทนั้นต่อกัน เหมาะกับทบทวนตอนขับรถ / ทำงาน<br>• เลือกความเร็ว <b>ช้า</b> ไว้หัดออกเสียงตาม</p></div>
-</div>
-<div id="detail" class="">
-<div class="topbar"><button class="btn2" onclick="goHome()">← หน้าหลัก</button><button class="btn2" onclick="prevLesson()">← บทก่อน</button><button class="btn2" onclick="nextLesson()">บทถัดไป →</button></div>
-<div id="content"><div class="lesson"><h2>เล่ม 5: เสียงยาก + Diphthongs</h2><p>บทที่ 1 / 2: <b>R-controlled</b></p><div class="note">เจอ r หลังสระ เสียงจะเปลี่ยน</div>
- <div class="audioBar">▶️ <button class="btnAudio" onclick="speakAll()">ฟังทุกคำในบทนี้</button> <button class="btnStop" onclick="stopSpeak()">⏹ หยุด</button> <label>ความเร็ว <select id="rate2" onchange="document.getElementById('rate').value=this.value"><option value="0.7">ช้า</option><option value="0.9" selected="">ปกติ</option><option value="1.1">เร็ว</option></select></label></div>
- <h3>คำศัพท์ + คำอ่านไทย + เสียง</h3><div class="word" id="word-0"><strong>car</strong><div class="thai">อ่านว่า คาร์</div><div><span class="spell">C-A-R</span></div><div class="mean">รถ</div><div class="how">แยกเสียง: คา + ร์ = คาร์</div><div><button class="btnAudio" onclick="speakEN('car')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('คาร์')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-1"><strong>star</strong><div class="thai">อ่านว่า สตาร์</div><div><span class="spell">S-T-A-R</span></div><div class="mean">ดาว</div><div class="how">แยกเสียง: ส + ตาร์</div><div><button class="btnAudio" onclick="speakEN('star')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('สตาร์')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-2"><strong>bird</strong><div class="thai">อ่านว่า เบิร์ด</div><div><span class="spell">B-I-R-D</span></div><div class="mean">นก</div><div class="how">แยกเสียง: เบิ + ร์ด = เบิร์ด</div><div><button class="btnAudio" onclick="speakEN('bird')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เบิร์ด')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-3"><strong>girl</strong><div class="thai">อ่านว่า เกิร์ล</div><div><span class="spell">G-I-R-L</span></div><div class="mean">เด็กหญิง</div><div class="how">แยกเสียง: เกิ + ร์ล</div><div><button class="btnAudio" onclick="speakEN('girl')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เกิร์ล')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-4"><strong>fork</strong><div class="thai">อ่านว่า ฟอร์ก</div><div><span class="spell">F-O-R-K</span></div><div class="mean">ส้อม</div><div class="how">แยกเสียง: ฟอ + ร์ก</div><div><button class="btnAudio" onclick="speakEN('fork')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('ฟอร์ก')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-5"><strong>turn</strong><div class="thai">อ่านว่า เทิร์น</div><div><span class="spell">T-U-R-N</span></div><div class="mean">เลี้ยว</div><div class="how">แยกเสียง: เทิ + ร์น</div><div><button class="btnAudio" onclick="speakEN('turn')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เทิร์น')">🔊 ฟังคำอ่านไทย</button></div></div><div class="word" id="word-6"><strong>nurse</strong><div class="thai">อ่านว่า เนิร์ส</div><div><span class="spell">N-U-R-S-E</span></div><div class="mean">พยาบาล</div><div class="how">แยกเสียง: เนิ + ร์ส</div><div><button class="btnAudio" onclick="speakEN('nurse')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('เนิร์ส')">🔊 ฟังคำอ่านไทย</button></div></div><div class="note" style="margin-top:14px">✏️ แบบฝึก: กด 🔊 ฟังอังกฤษ แล้วพูดตาม 3 รอบ จากนั้นปิดคำอ่านไทยแล้วลองอ่านเอง</div></div></div>
-</div>
-</div>
-<script>
-let currentUtterance=null;
-function getRate(){return parseFloat(document.getElementById('rate').value||0.9)}
-function speakText(text, lang){
-  try{ window.speechSynthesis.cancel(); }catch(e){}
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang; u.rate = getRate(); u.pitch = 1;
-  // try pick voice
-  const voices = window.speechSynthesis.getVoices();
-  const v = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0,2)));
-  if(v) u.voice=v;
-  window.speechSynthesis.speak(u);
-  return u;
-}
-function speakEN(text){
-  // handle "hat / hate" -> speak both
-  const parts = text.split('/').map(s=>s.trim()).filter(Boolean);
-  if(parts.length>1){
-    window.speechSynthesis.cancel();
-    parts.forEach((p,i)=>{
-      const u=new SpeechSynthesisUtterance(p); u.lang='en-US'; u.rate=getRate();
-      setTimeout(()=>window.speechSynthesis.speak(u), i*900);
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero to Hero English — หลักสูตรภาษาอังกฤษสำหรับผู้ใหญ่และวัยทำงาน (ครบ 3 เล่ม 13 บทเรียน)</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Thai"', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Noto Sans Thai"', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+          colors: {
+            rosegold: {
+              50: '#fdf8f6',
+              100: '#f9ebe6',
+              200: '#f2d5cb',
+              300: '#e7b5a5',
+              500: '#c97b63',
+              600: '#b5634b',
+              700: '#964e39',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hide scrollbar for clean horizontal pill scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Active speech pulse indicator */
+    @keyframes pulseAura {
+      0% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 8px rgba(79, 70, 229, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+      }
+    }
+
+    .speaking-pulse {
+      animation: pulseAura 1.3s infinite;
+      outline: 2px solid #4f46e5;
+      outline-offset: 1px;
+    }
+
+    /* Real-time active dialogue line highlight */
+    .dialogue-line-active {
+      border-color: #4f46e5 !important;
+      background: linear-gradient(to right, #eef2ff, #ffffff) !important;
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.14) !important;
+      transform: translateY(-1px);
+    }
+
+    /* Flashcard 3D Flip Animation */
+    .flashcard-perspective {
+      perspective: 1200px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Print-Ready View Layout */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10.5pt;
+      }
+      .print-avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+      }
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .print-header-only {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Print-Only Clean Book Header -->
+  <div class="hidden print-header-only border-b-2 border-slate-900 pb-3 mb-6">
+    <p class="text-xs font-bold uppercase tracking-widest text-slate-600">Zero to Hero English for Adults &amp; Professionals</p>
+    <h1 class="text-xl font-extrabold text-slate-900">คู่มือเรียนภาษาอังกฤษสำหรับผู้ใหญ่และวัยทำงาน (ครบทั้ง 3 เล่ม 13 บทเรียน)</h1>
+  </div>
+
+  <!-- Top Sticky SaaS Navigation & Dual-Language Audio Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white flex items-center justify-center font-extrabold text-base shadow-sm shrink-0">
+              Z2H
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                  Zero to Hero English
+                </span>
+                <span id="headerOverallProgressBadge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
+                  สำเร็จ 0% (0/13 บท)
+                </span>
+              </div>
+              <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight mt-0.5">
+                ภาษาอังกฤษสำหรับผู้ใหญ่และวัยทำงาน
+              </h1>
+            </div>
+          </div>
+
+          <!-- Compact Mobile Actions -->
+          <div class="flex lg:hidden items-center gap-1.5">
+            <button
+              type="button"
+              onclick="scrollToElement('notebookSection')"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-rosegold-50 text-rosegold-700 border border-rosegold-200"
+            >
+              สมุดศัพท์
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200"
+            >
+              พิมพ์
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Dual-Language Audio Speed & Utility Bar -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2 sm:gap-2.5">
+          <!-- Speech Speed Toggle (1.0x Normal vs 0.65x Slow Mode) -->
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90" role="group" aria-label="ความเร็วเสียงอ่าน">
+            <span class="text-[11px] font-bold text-slate-500 px-2 hidden sm:inline">ความเร็วเสียง:</span>
+            <button
+              type="button"
+              id="rateNormalBtn"
+              onclick="setSpeechRate(1.0)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer"
+            >
+              ปกติ (1.0x)
+            </button>
+            <button
+              type="button"
+              id="rateSlowBtn"
+              onclick="setSpeechRate(0.65)"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              ช้าชัด (0.65x)
+            </button>
+          </div>
+
+          <!-- Stop Audio Button -->
+          <button
+            type="button"
+            onclick="stopSpeech()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg>
+            <span>หยุดเสียง</span>
+          </button>
+
+          <!-- Desktop Notebook Jump Button -->
+          <button
+            type="button"
+            onclick="scrollToElement('notebookSection')"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rosegold-50 hover:bg-rosegold-100 text-rosegold-700 border border-rosegold-200 transition cursor-pointer"
+          >
+            <span>สมุดจดคำศัพท์ส่วนตัว</span>
+            <span id="headerNotebookCount" class="px-1.5 py-0.2 rounded-full bg-rosegold-200/80 text-rosegold-700 text-[11px]">0</span>
+          </button>
+
+          <!-- Print-Ready Layout Button -->
+          <button
+            type="button"
+            onclick="window.print()"
+            class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+            <span>โหมดพิมพ์หนังสือ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TTS Compatibility / Status Notification Banner -->
+      <div id="ttsStatusBanner" class="hidden mt-2.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center justify-between gap-2">
+        <span id="ttsStatusMessage"></span>
+        <button type="button" onclick="hideTtsBanner()" class="font-bold text-amber-800 hover:text-amber-950 px-2 py-0.5 rounded cursor-pointer">
+          ปิด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+    <!-- Editorial Hero & Multi-Volume Progress Dashboard -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 lg:p-10 shadow-lg no-print">
+      <!-- Subtle decorative glow -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Editorial Intro -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-indigo-200 text-xs font-bold">
+            <span>หลักสูตรฉบับสมบูรณ์ 3 เล่ม • 13 บทเรียนต่อเนื่อง</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            ปูพื้นฐานภาษาอังกฤษจากศูนย์ <span class="text-emerald-300">สู่ความมั่นใจในการสื่อสารและการทำงาน</span>
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+            ออกแบบมาเพื่อผู้ใหญ่และคนทำงานโดยเฉพาะ ครบทุกองค์ประกอบทั้ง <strong class="text-white">การสะกดทีละตัวอักษร</strong>
+            <strong class="text-indigo-200">คำอ่านเทียบเสียงไทย</strong> <strong class="text-emerald-300">คำแปลและโครงสร้างประโยค</strong>
+            พร้อมระบบเสียงอ่านอังกฤษ (ปกติ 1.0x / ช้าชัด 0.65x) เสียงอ่านไทย บัตรคำศัพท์ และแบบทดสอบวัดผลทุกบท
+          </p>
+
+          <!-- Instant Global Search Bar -->
+          <div class="pt-1 max-w-xl">
+            <label for="globalSearchInput" class="sr-only">ค้นหาคำศัพท์ คำอ่าน หรือคำแปลทั่วทั้งแอป</label>
+            <div class="relative">
+              <div class="pointer-events-none absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                </svg>
+              </div>
+              <input
+                type="text"
+                id="globalSearchInput"
+                oninput="handleGlobalSearch(this.value)"
+                placeholder="ค้นหาทันทีทั่วทั้ง 13 บท: เช่น appointment, สวัสดี, เมน-เน-เจอร์, 1,000..."
+                class="w-full pl-11 pr-16 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              />
+              <button
+                type="button"
+                id="clearGlobalSearchBtn"
+                onclick="clearGlobalSearch()"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+              >
+                ล้าง
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Volume Progress Summary Card -->
+        <div class="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">ความคืบหน้าการเรียนของคุณ</span>
+              <h3 class="text-lg font-extrabold text-white mt-0.5">ภาพรวมทั้ง 3 เล่ม</h3>
+            </div>
+            <div class="text-right">
+              <span id="heroPercentText" class="text-2xl font-extrabold text-emerald-300">0%</span>
+              <p id="heroCountText" class="text-xs text-slate-300">0 จาก 13 บท</p>
+            </div>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="w-full h-2.5 rounded-full bg-slate-800/80 overflow-hidden">
+            <div id="heroOverallBar" class="h-full rounded-full bg-gradient-to-r from-indigo-400 via-emerald-400 to-teal-300 transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <!-- Per-Book Progress Breakdown -->
+          <div class="space-y-2.5 pt-1 text-xs">
+            <div class="bg-slate-900/50 rounded-2xl p-3 border border-white/10">
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-indigo-200">เล่ม 1: ปูพื้นฐานตัวอักษรและคำศัพท์ (บท 1–4)</span>
+                <span id="vol1ProgressLabel" class="text-white">0/4</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="vol1ProgressBar" class="h-full bg-indigo-400 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/50 rounded-2xl p-3 border border-white/10">
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-emerald-200">เล่ม 2: สร้างประโยคและตัวเลขเวลา (บท 5–9)</span>
+                <span id="vol2ProgressLabel" class="text-white">0/5</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="vol2ProgressBar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/50 rounded-2xl p-3 border border-white/10">
+              <div class="flex justify-between font-bold mb-1">
+                <span class="text-rosegold-200">เล่ม 3: ภาษาอังกฤษในการทำงาน (บท 10–13)</span>
+                <span id="vol3ProgressLabel" class="text-white">0/4</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="vol3ProgressBar" class="h-full bg-rosegold-300 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Search Results Panel (Shown dynamically when searching) -->
+    <section id="globalSearchSection" class="hidden bg-white rounded-3xl border-2 border-indigo-500/30 shadow-md p-5 sm:p-7 space-y-5 no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Instant Global Search</span>
+          <h3 id="globalSearchHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">ผลการค้นหา</h3>
+        </div>
+        <button
+          type="button"
+          onclick="clearGlobalSearch()"
+          class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+        >
+          ปิดผลการค้นหา
+        </button>
+      </div>
+      <div id="globalSearchResultsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Curriculum Volume Filter & 13-Lesson Navigator -->
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-5 no-print">
+      <!-- Volume Selector Pills -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">โครงสร้างหลักสูตร 3 ระดับ</span>
+          <h3 class="text-lg font-extrabold text-slate-900">เลือกเล่มและบทเรียน (13 บทเรียนต่อเนื่อง)</h3>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="เลือกเล่มหนังสือ">
+          <button
+            type="button"
+            data-vol="all"
+            onclick="selectVolumeFilter('all')"
+            class="vol-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer"
+          >
+            ทั้งหมด (13 บท)
+          </button>
+          <button
+            type="button"
+            data-vol="1"
+            onclick="selectVolumeFilter(1)"
+            class="vol-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+          >
+            เล่ม 1: พื้นฐาน (บท 1–4)
+          </button>
+          <button
+            type="button"
+            data-vol="2"
+            onclick="selectVolumeFilter(2)"
+            class="vol-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+          >
+            เล่ม 2: ประโยคและเวลา (บท 5–9)
+          </button>
+          <button
+            type="button"
+            data-vol="3"
+            onclick="selectVolumeFilter(3)"
+            class="vol-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+          >
+            เล่ม 3: การทำงาน (บท 10–13)
+          </button>
+        </div>
+      </div>
+
+      <!-- 13 Lesson Cards Strip -->
+      <div id="lessonSelectorGrid" class="flex lg:grid lg:grid-cols-7 gap-2.5 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Active Lesson Content Workspace -->
+    <section id="lessonWorkspaceSection" class="space-y-6">
+      <!-- Lesson Header & Mode Switcher (Study Mode vs Interactive Flashcards) -->
+      <div id="activeLessonHeaderCard" class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Interactive Flashcards Mode Container (Toggled via Study/Flashcard tab) -->
+      <div id="flashcardsModeContainer" class="hidden bg-white rounded-3xl border border-indigo-200 shadow-sm p-5 sm:p-8 space-y-6 no-print">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Standard Study Mode Container (Lessons, Tables, Grammar Notes, Dialogues, Email Templates) -->
+      <div id="studyModeContainer" class="space-y-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- End-of-Lesson Interactive Comprehension Quiz -->
+      <div id="lessonQuizSection" class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-5 no-print">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Bottom Lesson Navigation -->
+      <div class="flex items-center justify-between gap-3 pt-1 no-print">
+        <button
+          type="button"
+          id="prevLessonNavBtn"
+          onclick="stepLesson(-1)"
+          class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <span>← บทก่อนหน้า</span>
+        </button>
+        <button
+          type="button"
+          id="nextLessonNavBtn"
+          onclick="stepLesson(1)"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          <span>บทถัดไป →</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Personal Vocabulary Notebook (สมุดจดคำศัพท์ส่วนตัว — เพิ่ม/แก้ไข/ลบ + ฟังเสียง) -->
+    <section id="notebookSection" class="bg-white rounded-3xl border border-rosegold-200 shadow-xs p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-rosegold-100 pb-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-rosegold-600">Personal Vocabulary Notebook</span>
+          <h3 class="text-xl font-extrabold text-slate-900">สมุดจดคำศัพท์ส่วนตัว (เพิ่ม / แก้ไข / ลบ และฟังเสียงอ่านได้)</h3>
+          <p class="text-sm text-slate-600 mt-0.5">
+            บันทึกคำศัพท์หรือประโยคที่ใช้จริงในงานของคุณ ระบบจะจัดเก็บถาวรในเบราว์เซอร์และสร้างปุ่มฟังเสียงอ่านอังกฤษ/ไทยให้อัตโนมัติ
+          </p>
+        </div>
+        <span id="notebookBadgeCount" class="self-start sm:self-center px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-rosegold-100 text-rosegold-700">
+          บันทึกไว้ 0 รายการ
+        </span>
+      </div>
+
+      <!-- Add / Edit Form -->
+      <form id="notebookForm" onsubmit="handleSaveNotebookEntry(event)" class="bg-rosegold-50/60 border border-rosegold-200/80 rounded-2xl p-4 sm:p-5 space-y-4 no-print">
+        <div class="flex items-center justify-between">
+          <span id="notebookFormTitle" class="text-xs font-extrabold text-rosegold-700 uppercase tracking-wide">
+            + เพิ่มคำศัพท์หรือประโยคใหม่
+          </span>
+          <button
+            type="button"
+            id="cancelEditNotebookBtn"
+            onclick="cancelEditNotebookEntry()"
+            class="hidden text-xs font-bold text-slate-600 hover:text-slate-900 underline cursor-pointer"
+          >
+            ยกเลิกการแก้ไข
+          </button>
+        </div>
+
+        <input type="hidden" id="editingEntryId" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="nbEnInput" class="block text-xs font-bold text-slate-700 mb-1">
+              คำศัพท์ / ประโยคภาษาอังกฤษ *
+            </label>
+            <input
+              type="text"
+              id="nbEnInput"
+              required
+              placeholder="เช่น Deadline"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="nbSpellInput" class="block text-xs font-bold text-slate-700 mb-1">
+              คำสะกดทีละตัว (สร้างอัตโนมัติได้)
+            </label>
+            <input
+              type="text"
+              id="nbSpellInput"
+              placeholder="เช่น D-E-A-D-L-I-N-E"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="nbReadInput" class="block text-xs font-bold text-slate-700 mb-1">
+              คำอ่านเทียบเสียงไทย *
+            </label>
+            <input
+              type="text"
+              id="nbReadInput"
+              required
+              placeholder="เช่น เดด-ไลน์"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="nbMeaningInput" class="block text-xs font-bold text-slate-700 mb-1">
+              คำแปลภาษาไทย *
+            </label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="nbMeaningInput"
+                required
+                placeholder="เช่น กำหนดส่งงาน"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                type="submit"
+                id="nbSubmitBtn"
+                class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <!-- Saved Personal Vocabulary Grid -->
+      <div id="notebookEntriesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Editorial Footer -->
+  <footer class="bg-white border-t border-slate-200 py-6 px-4 sm:px-6 text-xs sm:text-sm text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+      <p class="font-semibold text-slate-700">
+        Zero to Hero English for Adults &amp; Professionals — ครบทั้ง 3 เล่ม (13 บทเรียนต่อเนื่อง)
+      </p>
+      <p>
+        รองรับระบบอ่านออกเสียงสองภาษา (English / Thai Web Speech API) และโหมดพิมพ์หนังสือ
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. COMPLETE CURRICULUM DATA: 3 VOLUMES & 13 LESSONS
+     * =========================================================================
+     */
+    const CURRICULUM_DATA = [
+      // =======================================================================
+      // VOLUME 1: FOUNDATIONS & CORE VOCABULARY (LESSONS 1-4)
+      // =======================================================================
+      {
+        id: 1,
+        volume: 1,
+        volumeTitle: 'เล่มที่ 1: ปูพื้นฐานตัวอักษร การสะกดคำ และคำศัพท์รอบตัว',
+        title: 'บทที่ 1: ตัวอักษรภาษาอังกฤษ A–Z ครบทั้ง 26 ตัว',
+        subtitle: 'เรียนรู้ตัวพิมพ์ใหญ่-เล็ก ชื่อเรียกตัวอักษร เสียงโฟนิกส์ (Phonics) และตัวอย่างคำศัพท์พร้อมคำอ่านและคำแปล',
+        guidance: 'การเรียนจากศูนย์ควรแยก "ชื่อตัวอักษร" (ใช้เวลาสะกดชื่อ/อีเมล) ออกจาก "เสียงโฟนิกส์" (ใช้เวลาผสมอ่านคำศัพท์) ลองกดฟังเสียงอังกฤษและไทยเทียบกันทุกตัวครับ',
+        type: 'standard',
+        items: [
+          { id: '1-1', category: 'พยัญชนะ / สระ', en: 'A a', spell: 'A', phonics: 'แอะ / เอ', read: 'ชื่อตัวอักษร: เอ | โฟนิกส์: แอะ', meaning: 'ตัวอย่าง: Apple (แอป-เปิล = แอปเปิล) / Address (แอด-เดรส = ที่อยู่)', exampleEn: 'Apple' },
+          { id: '1-2', category: 'พยัญชนะ', en: 'B b', spell: 'B', phonics: 'บ (B)', read: 'ชื่อตัวอักษร: บี | โฟนิกส์: บ', meaning: 'ตัวอย่าง: Bank (แบงค์ = ธนาคาร) / Book (บุ๊ค = หนังสือ)', exampleEn: 'Bank' },
+          { id: '1-3', category: 'พยัญชนะ', en: 'C c', spell: 'C', phonics: 'ค / ซ', read: 'ชื่อตัวอักษร: ซี | โฟนิกส์: ค / ซ', meaning: 'ตัวอย่าง: Car (คาร์ = รถยนต์) / City (ซิ-ตี้ = เมือง)', exampleEn: 'Car' },
+          { id: '1-4', category: 'พยัญชนะ', en: 'D d', spell: 'D', phonics: 'ด (D)', read: 'ชื่อตัวอักษร: ดี | โฟนิกส์: ด', meaning: 'ตัวอย่าง: Desk (เดสก์ = โต๊ะทำงาน) / Day (เดย์ = วัน)', exampleEn: 'Desk' },
+          { id: '1-5', category: 'สระ', en: 'E e', spell: 'E', phonics: 'เอะ / อี', read: 'ชื่อตัวอักษร: อี | โฟนิกส์: เอะ', meaning: 'ตัวอย่าง: Email (อี-เมล = จดหมายอิเล็กทรอนิกส์) / Pen (เพ็น = ปากกา)', exampleEn: 'Email' },
+          { id: '1-6', category: 'พยัญชนะ', en: 'F f', spell: 'F', phonics: 'ฟ (F)', read: 'ชื่อตัวอักษร: เอฟ | โฟนิกส์: ฟ', meaning: 'ตัวอย่าง: File (ไฟล์ = แฟ้มข้อมูล) / Food (ฟู้ด = อาหาร)', exampleEn: 'File' },
+          { id: '1-7', category: 'พยัญชนะ', en: 'G g', spell: 'G', phonics: 'ก / จ', read: 'ชื่อตัวอักษร: จี | โฟนิกส์: ก / จ', meaning: 'ตัวอย่าง: Go (โก = ไป) / Good (กุด = ดี)', exampleEn: 'Good' },
+          { id: '1-8', category: 'พยัญชนะ', en: 'H h', spell: 'H', phonics: 'ฮ (H)', read: 'ชื่อตัวอักษร: เอช | โฟนิกส์: ฮ', meaning: 'ตัวอย่าง: Help (เฮลป์ = ช่วยเหลือ) / Home (โฮม = บ้าน)', exampleEn: 'Help' },
+          { id: '1-9', category: 'สระ', en: 'I i', spell: 'I', phonics: 'อิ / ไอ', read: 'ชื่อตัวอักษร: ไอ | โฟนิกส์: อิ', meaning: 'ตัวอย่าง: Info (อิน-โฟ = ข้อมูล) / Invoice (อิน-วอยซ์ = ใบแจ้งหนี้)', exampleEn: 'Invoice' },
+          { id: '1-10', category: 'พยัญชนะ', en: 'J j', spell: 'J', phonics: 'จ (J)', read: 'ชื่อตัวอักษร: เจ | โฟนิกส์: จ', meaning: 'ตัวอย่าง: Job (จ็อบ = งาน) / Join (จอยน์ = เข้าร่วม)', exampleEn: 'Job' },
+          { id: '1-11', category: 'พยัญชนะ', en: 'K k', spell: 'K', phonics: 'ค (K)', read: 'ชื่อตัวอักษร: เค | โฟนิกส์: ค', meaning: 'ตัวอย่าง: Key (คีย์ = กุญแจ) / Kind (ไคนด์ = ใจดี)', exampleEn: 'Key' },
+          { id: '1-12', category: 'พยัญชนะ', en: 'L l', spell: 'L', phonics: 'ล (L)', read: 'ชื่อตัวอักษร: แอล | โฟนิกส์: ล', meaning: 'ตัวอย่าง: List (ลิสต์ = รายการ) / Lunch (ลันช์ = อาหารกลางวัน)', exampleEn: 'List' },
+          { id: '1-13', category: 'พยัญชนะ', en: 'M m', spell: 'M', phonics: 'ม (M)', read: 'ชื่อตัวอักษร: เอ็ม | โฟนิกส์: ม', meaning: 'ตัวอย่าง: Money (มัน-นี่ = เงิน) / Meeting (มีท-ทิง = การประชุม)', exampleEn: 'Meeting' },
+          { id: '1-14', category: 'พยัญชนะ', en: 'N n', spell: 'N', phonics: 'น (N)', read: 'ชื่อตัวอักษร: เอ็น | โฟนิกส์: น', meaning: 'ตัวอย่าง: Name (เนม = ชื่อ) / Note (โน้ต = บันทึก)', exampleEn: 'Name' },
+          { id: '1-15', category: 'สระ', en: 'O o', spell: 'O', phonics: 'เอาะ / โอ', read: 'ชื่อตัวอักษร: โอ | โฟนิกส์: เอาะ', meaning: 'ตัวอย่าง: Office (ออฟ-ฟิศ = สำนักงาน) / Order (ออ-เดอร์ = สั่งซื้อ)', exampleEn: 'Office' },
+          { id: '1-16', category: 'พยัญชนะ', en: 'P p', spell: 'P', phonics: 'พ (พ่นลม)', read: 'ชื่อตัวอักษร: พี | โฟนิกส์: พ', meaning: 'ตัวอย่าง: Pay (เพย์ = จ่ายเงิน) / Plan (แพลน = แผนงาน)', exampleEn: 'Plan' },
+          { id: '1-17', category: 'พยัญชนะ', en: 'Q q', spell: 'Q', phonics: 'คว (KW)', read: 'ชื่อตัวอักษร: คิว | โฟนิกส์: คว', meaning: 'ตัวอย่าง: Quick (ควิก = รวดเร็ว) / Question (เควส-ชั่น = คำถาม)', exampleEn: 'Question' },
+          { id: '1-18', category: 'พยัญชนะ', en: 'R r', spell: 'R', phonics: 'ร (ม้วนลิ้น)', read: 'ชื่อตัวอักษร: อาร์ | โฟนิกส์: ร', meaning: 'ตัวอย่าง: Report (รี-พอร์ท = รายงาน) / Room (รูม = ห้อง)', exampleEn: 'Report' },
+          { id: '1-19', category: 'พยัญชนะ', en: 'S s', spell: 'S', phonics: 'ซ (S)', read: 'ชื่อตัวอักษร: เอส | โฟนิกส์: ซ', meaning: 'ตัวอย่าง: Send (เซ็นด์ = ส่ง) / Sign (ไซน์ = เซ็นชื่อ)', exampleEn: 'Send' },
+          { id: '1-20', category: 'พยัญชนะ', en: 'T t', spell: 'T', phonics: 'ท (T)', read: 'ชื่อตัวอักษร: ที | โฟนิกส์: ท', meaning: 'ตัวอย่าง: Time (ไทม์ = เวลา) / Team (ทีม = ทีมงาน)', exampleEn: 'Team' },
+          { id: '1-21', category: 'สระ', en: 'U u', spell: 'U', phonics: 'อะ / ยู', read: 'ชื่อตัวอักษร: ยู | โฟนิกส์: อะ', meaning: 'ตัวอย่าง: Urgent (เออร์-เจ้นท์ = ด่วน) / Use (ยูส = ใช้)', exampleEn: 'Urgent' },
+          { id: '1-22', category: 'พยัญชนะ', en: 'V v', spell: 'V', phonics: 'ว (ฟันบนแตะริมฝีปากล่าง)', read: 'ชื่อตัวอักษร: วี | โฟนิกส์: ว', meaning: 'ตัวอย่าง: Van (แวน = รถตู้) / Visit (วิ-สิท = เยี่ยมชม)', exampleEn: 'Visit' },
+          { id: '1-23', category: 'พยัญชนะ', en: 'W w', spell: 'W', phonics: 'ว (ห่อปากกลม)', read: 'ชื่อตัวอักษร: ดับเบิลยู | โฟนิกส์: ว', meaning: 'ตัวอย่าง: Work (เวิร์ค = ทำงาน) / Water (วอ-เทอร์ = น้ำ)', exampleEn: 'Work' },
+          { id: '1-24', category: 'พยัญชนะ', en: 'X x', spell: 'X', phonics: 'กซ (KS)', read: 'ชื่อตัวอักษร: เอ็กซ์ | โฟนิกส์: กซ', meaning: 'ตัวอย่าง: Box (บ็อกซ์ = กล่อง) / Tax (แท็กซ์ = ภาษี)', exampleEn: 'Box' },
+          { id: '1-25', category: 'พยัญชนะ', en: 'Y y', spell: 'Y', phonics: 'ย / ไอ', read: 'ชื่อตัวอักษร: วาย | โฟนิกส์: ย', meaning: 'ตัวอย่าง: Yes (เยส = ใช่) / Year (เยียร์ = ปี)', exampleEn: 'Yes' },
+          { id: '1-26', category: 'พยัญชนะ', en: 'Z z', spell: 'Z', phonics: 'ซ (เสียงสั่นในลำคอ)', read: 'ชื่อตัวอักษร: ซี หรือ แซด | โฟนิกส์: ซ', meaning: 'ตัวอย่าง: Zero (ซี-โร่ = ศูนย์) / Zone (โซน = เขตพื้นที่)', exampleEn: 'Zero' },
+        ],
+        quiz: [
+          {
+            question: 'ตัวอักษรคู่ใดออกเสียงต่างกันระหว่าง "ฟันบนแตะริมฝีปากล่าง" กับ "ห่อปากกลม"?',
+            options: ['V (วี) และ W (ดับเบิลยู)', 'B (บี) และ P (พี)', 'M (เอ็ม) และ N (เอ็น)'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! ตัว V ออกเสียงโดยให้ฟันบนแตะริมฝีปากล่างเบาๆ (เช่น Visit) ส่วนตัว W ออกเสียงโดยห่อปากกลม (เช่น Work)',
+          },
+          {
+            question: 'ตัวอักษร Q (คิว) เมื่อประสมคำจะให้เสียงโฟนิกส์เทียบภาษาไทยเสียงใด?',
+            options: ['เสียง คว (เช่น Quick = ควิก)', 'เสียง ซ (เช่น Zoo)', 'เสียง ม (เช่น Map)'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Q มักคู่กับ u เป็น qu ออกเสียง คว เช่น Quick (ควิก = รวดเร็ว) และ Question (เควส-ชั่น = คำถาม)',
+          },
+        ],
+      },
+      {
+        id: 2,
+        volume: 1,
+        volumeTitle: 'เล่มที่ 1: ปูพื้นฐานตัวอักษร การสะกดคำ และคำศัพท์รอบตัว',
+        title: 'บทที่ 2: สระ 5 ตัว (A, E, I, O, U) คำ CVC และพยัญชนะคู่ Digraphs',
+        subtitle: 'เข้าใจการประสมเสียงพยัญชนะ+สระ+ตัวสะกด (CVC Words) และพยัญชนะคู่ ch, sh, th, ph พร้อมตารางเทียบเสียงไทย-อังกฤษ',
+        guidance: 'คำแบบ CVC (พยัญชนะ-สระ-พยัญชนะ) เช่น M-A-P ออกเสียงสระสั้นตรงตัว ส่วน Digraphs คือพยัญชนะ 2 ตัวที่รวมเป็นเสียงใหม่ เช่น sh = ช, th = ธ/ท แลบลิ้นเล็กน้อย',
+        type: 'standard',
+        referenceTable: {
+          title: 'ตารางเทียบเสียงสระ 5 ตัว และพยัญชนะคู่ (Digraphs ch / sh / th / ph)',
+          headers: ['กลุ่มเสียง', 'ตัวอักษร', 'เทียบเสียงไทย', 'ตัวอย่างคำศัพท์ (คำอ่าน)'],
+          rows: [
+            ['สระเสียงสั้น A', 'a', 'แอะ', 'Map (แมพ = แผนที่), Bag (แบ็ก = กระเป๋า)'],
+            ['สระเสียงสั้น E', 'e', 'เอะ', 'Pen (เพ็น = ปากกา), Desk (เดสก์ = โต๊ะทำงาน)'],
+            ['สระเสียงสั้น I', 'i', 'อิ', 'List (ลิสต์ = รายการ), Shift (ชิฟท์ = กะทำงาน)'],
+            ['สระเสียงสั้น O', 'o', 'เอาะ', 'Job (จ็อบ = งาน), Box (บ็อกซ์ = กล่อง)'],
+            ['สระเสียงสั้น U', 'u', 'อะ', 'Bus (บัส = รถเมล์), Lunch (ลันช์ = อาหารเที่ยง)'],
+            ['พยัญชนะคู่ CH', 'ch', 'ช (เสียงหนัก)', 'Check (เช็ค = ตรวจสอบ), Chat (แชท = คุย)'],
+            ['พยัญชนะคู่ SH', 'sh', 'ช (ลากเสียงเบา)', 'Shop (ช็อป = ร้านค้า), Ship (ชิป = จัดส่งสินค้า)'],
+            ['พยัญชนะคู่ TH', 'th', 'ธ / ท (แตะปลายลิ้นที่ฟัน)', 'Thank (แต๊งค์ = ขอบคุณ), This (ดิส = นี่)'],
+            ['พยัญชนะคู่ PH', 'ph', 'ฟ (เสียงเหมือน F)', 'Phone (โฟน = โทรศัพท์), Photo (โฟ-โต้ = รูปถ่าย)'],
+          ],
+        },
+        items: [
+          { id: '2-1', category: 'CVC เสียง A (แอะ)', en: 'Map', spell: 'M - A - P', read: 'แมพ', meaning: 'แผนที่' },
+          { id: '2-2', category: 'CVC เสียง A (แอะ)', en: 'Bag', spell: 'B - A - G', read: 'แบ็ก', meaning: 'กระเป๋า' },
+          { id: '2-3', category: 'CVC เสียง E (เอะ)', en: 'Pen', spell: 'P - E - N', read: 'เพ็น', meaning: 'ปากกา' },
+          { id: '2-4', category: 'CVC เสียง E (เอะ)', en: 'Net', spell: 'N - E - T', read: 'เน็ต', meaning: 'สุทธิ / เครือข่าย' },
+          { id: '2-5', category: 'CVC เสียง I (อิ)', en: 'Pin', spell: 'P - I - N', read: 'พิน', meaning: 'รหัสผ่าน / เข็มหมุด' },
+          { id: '2-6', category: 'CVC เสียง I (อิ)', en: 'Sit', spell: 'S - I - T', read: 'ซิท', meaning: 'นั่ง' },
+          { id: '2-7', category: 'CVC เสียง O (เอาะ)', en: 'Job', spell: 'J - O - B', read: 'จ็อบ', meaning: 'งาน, อาชีพ' },
+          { id: '2-8', category: 'CVC เสียง O (เอาะ)', en: 'Box', spell: 'B - O - X', read: 'บ็อกซ์', meaning: 'กล่อง' },
+          { id: '2-9', category: 'CVC เสียง U (อะ)', en: 'Bus', spell: 'B - U - S', read: 'บัส', meaning: 'รถโดยสาร' },
+          { id: '2-10', category: 'CVC เสียง U (อะ)', en: 'Cup', spell: 'C - U - P', read: 'คัพ', meaning: 'ถ้วยกาแฟ' },
+          { id: '2-11', category: 'Digraph CH (ช)', en: 'Check', spell: 'C - H - E - C - K', read: 'เช็ค', meaning: 'ตรวจสอบ' },
+          { id: '2-12', category: 'Digraph CH (ช)', en: 'Lunch', spell: 'L - U - N - C - H', read: 'ลันช์', meaning: 'อาหารกลางวัน' },
+          { id: '2-13', category: 'Digraph SH (ช)', en: 'Shop', spell: 'S - H - O - P', read: 'ช็อป', meaning: 'ร้านค้า' },
+          { id: '2-14', category: 'Digraph SH (ช)', en: 'Cash', spell: 'C - A - S - H', read: 'แคช', meaning: 'เงินสด' },
+          { id: '2-15', category: 'Digraph TH (ธ/ท)', en: 'Thank', spell: 'T - H - A - N - K', read: 'แต๊งค์', meaning: 'ขอบคุณ' },
+          { id: '2-16', category: 'Digraph TH (ธ/ท)', en: 'Month', spell: 'M - O - N - T - H', read: 'มันธ์', meaning: 'เดือน' },
+          { id: '2-17', category: 'Digraph PH (ฟ)', en: 'Phone', spell: 'P - H - O - N - E', read: 'โฟน', meaning: 'โทรศัพท์' },
+          { id: '2-18', category: 'Digraph PH (ฟ)', en: 'Photo', spell: 'P - H - O - T - O', read: 'โฟ-โต้', meaning: 'รูปถ่าย' },
+        ],
+        quiz: [
+          {
+            question: 'พยัญชนะคู่ "ph" ในคำว่า Phone และ Photo ออกเสียงเทียบเท่าพยัญชนะใดในภาษาไทย?',
+            options: ['เสียง ฟ (เช่น โฟน, โฟโต้)', 'เสียง พ (เช่น โพน)', 'เสียง ฮ (เช่น โฮน)'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! ph ออกเสียงเหมือนตัว F คือเสียง ฟ เช่น Phone (โฟน = โทรศัพท์) และ Photo (โฟ-โต้ = รูปถ่าย)',
+          },
+          {
+            question: 'คำว่า "Cash" (C - A - S - H) แปลว่าอะไร?',
+            options: ['เงินสด', 'บัตรเครดิต', 'ใบเสร็จ'],
+            correctIndex: 0,
+            explanation: 'เยี่ยมครับ! Cash (แคช) แปลว่า เงินสด ใช้บ่อยเวลาชำระเงินครับ',
+          },
+        ],
+      },
+      {
+        id: 3,
+        volume: 1,
+        volumeTitle: 'เล่มที่ 1: ปูพื้นฐานตัวอักษร การสะกดคำ และคำศัพท์รอบตัว',
+        title: 'บทที่ 3: การทักทาย การแนะนำตัว และมารยาทพื้นฐานในสังคม/ที่ทำงาน',
+        subtitle: 'ประโยคทักทายตามช่วงเวลา การแนะนำชื่อและตำแหน่งงาน มารยาทการขอโทษ ขอบคุณ และขอความช่วยเหลือ',
+        guidance: 'ในการทำงานกับชาวต่างชาติ ประโยคสั้นๆ อย่าง "Excuse me" (ขออนุญาต/ขอโทษ) และ "Could you speak slowly, please?" (กรุณาพูดช้าๆ) ช่วยสร้างความประทับใจได้มากครับ',
+        type: 'standard',
+        items: [
+          { id: '3-1', category: 'การทักทาย', en: 'Good morning.', spell: 'G-O-O-D M-O-R-N-I-N-G', read: 'กุด มอร์-นิง', meaning: 'สวัสดีตอนเช้า (ใช้ก่อนเวลา 12:00 น.)' },
+          { id: '3-2', category: 'การทักทาย', en: 'Good afternoon.', spell: 'G-O-O-D A-F-T-E-R-N-O-O-N', read: 'กุด อาฟ-เทอร์-นูน', meaning: 'สวัสดีตอนบ่าย (เวลา 12:00 – 17:00 น.)' },
+          { id: '3-3', category: 'การทักทาย', en: 'Good evening.', spell: 'G-O-O-D E-V-E-N-I-N-G', read: 'กุด อีฟ-นิง', meaning: 'สวัสดีตอนเย็น (หลังเวลา 17:00 น.)' },
+          { id: '3-4', category: 'ถามสารทุกข์', en: 'How are you doing?', spell: 'H-O-W A-R-E Y-O-U D-O-I-N-G', read: 'ฮาว อาร์ ยู ดู-อิง', meaning: 'ช่วงนี้คุณเป็นอย่างไรบ้าง / สบายดีไหม' },
+          { id: '3-5', category: 'ถามสารทุกข์', en: 'I am doing well, thank you.', spell: 'I A-M D-O-I-N-G W-E-L-L', read: 'ไอ แอม ดู-อิง เวล แต๊ง-คิว', meaning: 'ฉันสบายดี ขอบคุณครับ/ค่ะ' },
+          { id: '3-6', category: 'แนะนำตัว', en: 'My name is Somchai. Please call me Chai.', spell: 'M-Y N-A-M-E I-S S-O-M-C-H-A-I', read: 'มาย เนม อิส สมชาย พลีส คอล มี ชัย', meaning: 'ผมชื่อสมชาย เรียกสั้นๆ ว่าชัยก็ได้ครับ' },
+          { id: '3-7', category: 'แนะนำตัว', en: 'Nice to meet you.', spell: 'N-I-C-E T-O M-E-E-T Y-O-U', read: 'ไนซ์ ทู มีท ยู', meaning: 'ยินดีที่ได้รู้จักครับ/ค่ะ' },
+          { id: '3-8', category: 'แนะนำตัว', en: 'Pleased to meet you too.', spell: 'P-L-E-A-S-E-D T-O M-E-E-T Y-O-U', read: 'พลีสด์ ทู มีท ยู ทู', meaning: 'ยินดีที่ได้รู้จักเช่นกันครับ/ค่ะ' },
+          { id: '3-9', category: 'มารยาทสังคม', en: 'Excuse me.', spell: 'E-X-C-U-S-E M-E', read: 'เอ็กซ์-คิวส์ มี', meaning: 'ขอโทษครับ/ค่ะ (ใช้เมื่อขอทาง สอบถาม หรือขัดจังหวะ)' },
+          { id: '3-10', category: 'มารยาทสังคม', en: 'I apologize for the delay.', spell: 'I A-P-O-L-O-G-I-Z-E F-O-R T-H-E D-E-L-A-Y', read: 'ไอ อะ-พอล-โล-ไจซ์ ฟอร์ เดอะ ดิ-เลย์', meaning: 'ขออภัยในความล่าช้าครับ/ค่ะ (สุภาพมากในที่ทำงาน)' },
+          { id: '3-11', category: 'มารยาทสังคม', en: 'Thank you for your help.', spell: 'T-H-A-N-K Y-O-U F-O-R Y-O-U-R H-E-L-P', read: 'แต๊ง-คิว ฟอร์ ยัวร์ เฮลป์', meaning: 'ขอบคุณสำหรับความช่วยเหลือครับ/ค่ะ' },
+          { id: '3-12', category: 'มารยาทสังคม', en: 'You are very welcome.', spell: 'Y-O-U A-R-E V-E-R-Y W-E-L-C-O-M-E', read: 'ยู อาร์ เว-รี่ เวล-คัม', meaning: 'ด้วยความยินดีอย่างยิ่งครับ/ค่ะ' },
+          { id: '3-13', category: 'ขอความช่วยเหลือ', en: 'Could you speak slowly, please?', spell: 'C-O-U-L-D Y-O-U S-P-E-A-K S-L-O-W-L-Y', read: 'คูด ยู สปีค สโลว์-ลี่ พลีส', meaning: 'กรุณาพูดช้าๆ หน่อยได้ไหมครับ/คะ' },
+          { id: '3-14', category: 'การกล่าวลา', en: 'Have a great day!', spell: 'H-A-V-E A G-R-E-A-T D-A-Y', read: 'แฮฟ อะ เกรท เดย์', meaning: 'ขอให้เป็นวันที่ดีนะครับ/คะ' },
+        ],
+        quiz: [
+          {
+            question: 'เมื่อคุณส่งเอกสารให้ลูกค้าหรือหัวหน้าช้ากว่ากำหนด ประโยคใดสุภาพและเป็นมืออาชีพที่สุด?',
+            options: [
+              'I apologize for the delay. (ขออภัยในความล่าช้าครับ/ค่ะ)',
+              'Good morning. (สวัสดีตอนเช้า)',
+              'You are very welcome. (ด้วยความยินดี)',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! "I apologize for the delay." เป็นประโยคขออภัยที่สุภาพและนิยมใช้ในการทำงานครับ',
+          },
+          {
+            question: 'เมื่อต้องการเดินผ่านคนที่ยืนขวางทางอยู่ ควรพูดคำใดก่อน?',
+            options: ['Excuse me.', 'Good evening.', 'I am fine.'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! "Excuse me." (เอ็กซ์-คิวส์ มี) ใช้เมื่อต้องการขอทางหรือขออนุญาตสอบถามครับ',
+          },
+        ],
+      },
+      {
+        id: 4,
+        volume: 1,
+        volumeTitle: 'เล่มที่ 1: ปูพื้นฐานตัวอักษร การสะกดคำ และคำศัพท์รอบตัว',
+        title: 'บทที่ 4: คำศัพท์รอบตัวและสิ่งของที่ใช้บ่อยในชีวิตประจำวัน (24 คำสำคัญ)',
+        subtitle: 'แบ่งหมวดหมู่ชัดเจน (บุคคลและครอบครัว, อาหารและเครื่องดื่ม, การเดินทางและสถานที่, ของใช้และเงินทอง)',
+        guidance: 'คำศัพท์ทั้ง 24 คำนี้เป็นคำนามพื้นฐานที่ใช้บ่อยที่สุดในชีวิตประจำวัน ฝึกสะกดและฟังเสียงอ่านซ้ำๆ เพื่อนำไปใช้แต่งประโยคในเล่มที่ 2 ครับ',
+        type: 'standard',
+        items: [
+          // หมวด 1: บุคคลและครอบครัว (6 คำ)
+          { id: '4-1', category: 'บุคคลและครอบครัว', en: 'Person', spell: 'P-E-R-S-O-N', read: 'เพอร์-เซิน', meaning: 'บุคคล, คน' },
+          { id: '4-2', category: 'บุคคลและครอบครัว', en: 'Friend', spell: 'F-R-I-E-N-D', read: 'เฟรนด์', meaning: 'เพื่อน' },
+          { id: '4-3', category: 'บุคคลและครอบครัว', en: 'Family', spell: 'F-A-M-I-L-Y', read: 'แฟม-มิ-ลี่', meaning: 'ครอบครัว' },
+          { id: '4-4', category: 'บุคคลและครอบครัว', en: 'Parent', spell: 'P-A-R-E-N-T', read: 'แพ-เร้นท์', meaning: 'พ่อแม่, ผู้ปกครอง' },
+          { id: '4-5', category: 'บุคคลและครอบครัว', en: 'Child', spell: 'C-H-I-L-D', read: 'ไชลด์', meaning: 'เด็ก, ลูก' },
+          { id: '4-6', category: 'บุคคลและครอบครัว', en: 'Neighbor', spell: 'N-E-I-G-H-B-O-R', read: 'เน-เบอร์', meaning: 'เพื่อนบ้าน' },
+          // หมวด 2: อาหารและเครื่องดื่ม (6 คำ)
+          { id: '4-7', category: 'อาหารและเครื่องดื่ม', en: 'Water', spell: 'W-A-T-E-R', read: 'วอ-เทอร์', meaning: 'น้ำดื่ม' },
+          { id: '4-8', category: 'อาหารและเครื่องดื่ม', en: 'Food', spell: 'F-O-O-D', read: 'ฟู้ด', meaning: 'อาหาร' },
+          { id: '4-9', category: 'อาหารและเครื่องดื่ม', en: 'Rice', spell: 'R-I-C-E', read: 'ไรซ์', meaning: 'ข้าว' },
+          { id: '4-10', category: 'อาหารและเครื่องดื่ม', en: 'Coffee', spell: 'C-O-F-F-E-E', read: 'คอฟ-ฟี่', meaning: 'กาแฟ' },
+          { id: '4-11', category: 'อาหารและเครื่องดื่ม', en: 'Breakfast', spell: 'B-R-E-A-K-F-A-S-T', read: 'เบรก-ฟัสท์', meaning: 'อาหารเช้า' },
+          { id: '4-12', category: 'อาหารและเครื่องดื่ม', en: 'Dinner', spell: 'D-I-N-N-E-R', read: 'ดิน-เนอร์', meaning: 'อาหารเย็น' },
+          // หมวด 3: สถานที่และการเดินทาง (6 คำ)
+          { id: '4-13', category: 'สถานที่และการเดินทาง', en: 'Home', spell: 'H-O-M-E', read: 'โฮม', meaning: 'บ้าน' },
+          { id: '4-14', category: 'สถานที่และการเดินทาง', en: 'Restroom', spell: 'R-E-S-T-R-O-O-M', read: 'เรสท์-รูม', meaning: 'ห้องน้ำ (คำสุภาพ)' },
+          { id: '4-15', category: 'สถานที่และการเดินทาง', en: 'Hospital', spell: 'H-O-S-P-I-T-A-L', read: 'ฮอส-พิ-ทัล', meaning: 'โรงพยาบาล' },
+          { id: '4-16', category: 'สถานที่และการเดินทาง', en: 'Station', spell: 'S-T-A-T-I-O-N', read: 'สเต-ชั่น', meaning: 'สถานี (รถไฟ/รถไฟฟ้า)' },
+          { id: '4-17', category: 'สถานที่และการเดินทาง', en: 'Airport', spell: 'A-I-R-P-O-R-T', read: 'แอร์-พอร์ท', meaning: 'สนามบิน' },
+          { id: '4-18', category: 'สถานที่และการเดินทาง', en: 'Ticket', spell: 'T-I-C-K-E-T', read: 'ทิก-เก็ต', meaning: 'ตั๋วโดยสาร / บัตรเข้าชม' },
+          // หมวด 4: ของใช้ส่วนตัวและเงินทอง (6 คำ)
+          { id: '4-19', category: 'ของใช้และเงินทอง', en: 'Money', spell: 'M-O-N-E-Y', read: 'มัน-นี่', meaning: 'เงิน' },
+          { id: '4-20', category: 'ของใช้และเงินทอง', en: 'Wallet', spell: 'W-A-L-L-E-T', read: 'วอล-เล็ท', meaning: 'กระเป๋าสตางค์' },
+          { id: '4-21', category: 'ของใช้และเงินทอง', en: 'Smartphone', spell: 'S-M-A-R-T-P-H-O-N-E', read: 'สมาร์ท-โฟน', meaning: 'โทรศัพท์มือถือ' },
+          { id: '4-22', category: 'ของใช้และเงินทอง', en: 'Key', spell: 'K-E-Y', read: 'คีย์', meaning: 'กุญแจ' },
+          { id: '4-23', category: 'ของใช้และเงินทอง', en: 'Medicine', spell: 'M-E-D-I-C-I-N-E', read: 'เม-ดิ-ซิน', meaning: 'ยารักษาโรค' },
+          { id: '4-24', category: 'ของใช้และเงินทอง', en: 'Passport', spell: 'P-A-S-S-P-O-R-T', read: 'พาส-ปอร์ท', meaning: 'หนังสือเดินทาง' },
+        ],
+        quiz: [
+          {
+            question: 'คำว่า "Medicine" (M-E-D-I-C-I-N-E) อ่านออกเสียงและแปลว่าอะไร?',
+            options: ['เม-ดิ-ซิน — ยารักษาโรค', 'วอล-เล็ท — กระเป๋าสตางค์', 'เบรก-ฟัสท์ — อาหารเช้า'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! Medicine (เม-ดิ-ซิน) แปลว่า ยารักษาโรค เป็นคำสำคัญมากเวลาเดินทางหรือไปร้านขายยาครับ',
+          },
+          {
+            question: 'คำใดหมายถึง "เพื่อนบ้าน"?',
+            options: ['Neighbor (เน-เบอร์)', 'Hospital (ฮอส-พิ-ทัล)', 'Ticket (ทิก-เก็ต)'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Neighbor (เน-เบอร์) แปลว่า เพื่อนบ้านครับ',
+          },
+        ],
+      },
+
+      // =======================================================================
+      // VOLUME 2: SENTENCE BUILDING & DAILY LIFE (LESSONS 5-9)
+      // =======================================================================
+      {
+        id: 5,
+        volume: 2,
+        volumeTitle: 'เล่มที่ 2: การสร้างประโยค การสื่อสารในชีวิตประจำวัน และตัวเลขเวลา',
+        title: 'บทที่ 5: โครงสร้างประโยค S + V + O และ Verb to be (is, am, are)',
+        subtitle: 'เข้าใจการเรียงคำแบบ ประธาน + กริยา + กรรม และวิธีสร้างประโยคบอกเล่า ปฏิเสธ และคำถามด้วย is / am / are',
+        guidance: 'สูตรสำคัญที่สุด: I ใช้กับ am | He, She, It ใช้กับ is | You, We, They ใช้กับ are หากทำเป็นประโยคปฏิเสธเพียงเติม "not" หลัง is/am/are ครับ',
+        type: 'standard',
+        referenceTable: {
+          title: 'ตารางสรุปการใช้ Verb to be (is / am / are) ครบทั้ง 3 รูปแบบ',
+          headers: ['ประธาน (Subject)', 'บอกเล่า (Affirmative)', 'ปฏิเสธ (Negative)', 'คำถาม (Question)'],
+          rows: [
+            ['I (ฉัน)', 'I am (ไอ แอม)', 'I am not (ไอ แอม น็อท)', 'Am I...? (แอม ไอ...)'],
+            ['You / We / They', 'You are (ยู อาร์)', 'You are not / aren\'t (อาร์นท์)', 'Are you...? (อาร์ ยู...)'],
+            ['He / She / It', 'He is (ฮี อิส)', 'He is not / isn\'t (อิส-ซึ่นท์)', 'Is he...? (อิส ฮี...)'],
+          ],
+        },
+        items: [
+          { id: '5-1', category: 'โครงสร้าง S + V + O', en: 'I drink coffee every morning.', spell: 'I D-R-I-N-K C-O-F-F-E-E', read: 'ไอ ดริ้งค์ คอฟ-ฟี่ เอฟ-เวอ-รี่ มอร์-นิง', meaning: 'ฉันดื่มกาแฟทุกเช้า (S=I, V=drink, O=coffee)' },
+          { id: '5-2', category: 'โครงสร้าง S + V + O', en: 'We check emails at work.', spell: 'W-E C-H-E-C-K E-M-A-I-L-S', read: 'วี เช็ค อี-เมลส์ แอท เวิร์ค', meaning: 'พวกเราตรวจสอบอีเมลที่ทำงาน' },
+          { id: '5-3', category: 'บอกเล่า (is/am/are)', en: 'I am ready for the meeting.', spell: 'I A-M R-E-A-D-Y', read: 'ไอ แอม เร-ดี้ ฟอร์ เดอะ มีท-ทิง', meaning: 'ฉันพร้อมสำหรับการประชุมแล้ว' },
+          { id: '5-4', category: 'บอกเล่า (is/am/are)', en: 'She is our new manager.', spell: 'S-H-E I-S O-U-R M-A-N-A-G-E-R', read: 'ชี อิส เอา-เออร์ นิว แมน-เน-เจอร์', meaning: 'เธอคือผู้จัดการคนใหม่ของเรา' },
+          { id: '5-5', category: 'บอกเล่า (is/am/are)', en: 'They are in the office today.', spell: 'T-H-E-Y A-R-E I-N T-H-E O-F-F-I-C-E', read: 'เดย์ อาร์ อิน ดิ ออฟ-ฟิศ ทู-เดย์', meaning: 'วันนี้พวกเขาอยู่ในสำนักงาน' },
+          { id: '5-6', category: 'ปฏิเสธ (not)', en: 'I am not busy right now.', spell: 'I A-M N-O-T B-U-S-Y', read: 'ไอ แอม น็อท บิ-ซี่ ไรท์ นาว', meaning: 'ตอนนี้ฉันไม่ได้ยุ่งอยู่' },
+          { id: '5-7', category: 'ปฏิเสธ (not)', en: 'It is not expensive.', spell: 'I-T I-S N-O-T E-X-P-E-N-S-I-V-E', read: 'อิท อิส น็อท เอ็กซ์-เพน-ซิฟ', meaning: 'มันไม่ได้ราคาแพง' },
+          { id: '5-8', category: 'คำถาม (is/am/are)', en: 'Are you free this afternoon?', spell: 'A-R-E Y-O-U F-R-E-E', read: 'อาร์ ยู ฟรี ดิส อาฟ-เทอร์-นูน', meaning: 'บ่ายนี้คุณว่างไหมครับ/คะ' },
+          { id: '5-9', category: 'คำถาม (is/am/are)', en: 'Is this seat available?', spell: 'I-S T-H-I-S S-E-A-T A-V-A-I-L-A-B-L-E', read: 'อิส ดิส ซีท อะ-เว-ละ-เบิล', meaning: 'ที่นั่งตรงนี้ว่างไหมครับ/คะ' },
+        ],
+        quiz: [
+          {
+            question: 'ข้อใดเรียงโครงสร้างประโยคคำถามเพื่อถามว่า "บ่ายนี้คุณว่างไหม" ได้ถูกต้อง?',
+            options: [
+              'Are you free this afternoon?',
+              'You am free this afternoon?',
+              'Is you free this afternoon?',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! ประธาน You ใช้คู่กับ Are และเมื่อเป็นคำถามให้นำ Are มาวางไว้หน้าประโยคครับ',
+          },
+          {
+            question: 'ประโยค "It is not expensive." แปลว่าอะไร?',
+            options: ['มันไม่ได้ราคาแพง', 'มันอยู่ไกลมาก', 'ฉันไม่เข้าใจ'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Expensive แปลว่า แพง เติม not ข้างหน้าเป็น "ไม่แพง" ครับ',
+          },
+        ],
+      },
+      {
+        id: 6,
+        volume: 2,
+        volumeTitle: 'เล่มที่ 2: การสร้างประโยค การสื่อสารในชีวิตประจำวัน และตัวเลขเวลา',
+        title: 'บทที่ 6: คำแสดงคำถาม 5W1H และประโยคถาม-ตอบที่ใช้บ่อย',
+        subtitle: 'เจาะลึกคำถาม Who (ใคร), What (อะไร), Where (ที่ไหน), When (เมื่อไหร่), Why (ทำไม), How (อย่างไร/เท่าไหร่)',
+        guidance: 'จำคำขึ้นต้น 6 คำนี้ให้แม่นยำ เพราะเวลาชาวต่างชาติถามคำถาม คุณจะจับใจความได้ทันทีว่าเขาต้องการคำตอบเกี่ยวกับคน สถานที่ เวลา หรือราคาครับ',
+        type: 'standard',
+        items: [
+          { id: '6-1', category: 'WHO (ใคร)', en: 'Who is in charge of this project?', spell: 'W-H-O I-S I-N C-H-A-R-G-E', read: 'ฮู อิส อิน ชาร์จ ออฟ ดิส โพร-เจกท์', meaning: 'ใครเป็นผู้รับผิดชอบโครงการนี้ (ตอบ: ชื่อบุคคล/ตำแหน่ง)' },
+          { id: '6-2', category: 'WHAT (อะไร)', en: 'What is your email address?', spell: 'W-H-A-T I-S Y-O-U-R E-M-A-I-L', read: 'ว็อท อิส ยัวร์ อี-เมล แอด-เดรส', meaning: 'อีเมลของคุณคืออะไร (ตอบ: บอกอีเมล)' },
+          { id: '6-3', category: 'WHAT (อะไร)', en: 'What time does the meeting start?', spell: 'W-H-A-T T-I-M-E', read: 'ว็อท ไทม์ ดัส เดอะ มีท-ทิง สตาร์ท', meaning: 'การประชุมเริ่มกี่โมง (ตอบ: บอกเวลา)' },
+          { id: '6-4', category: 'WHERE (ที่ไหน)', en: 'Where is the nearest subway station?', spell: 'W-H-E-R-E I-S T-H-E S-T-A-T-I-O-N', read: 'แวร์ อิส เดอะ เนีย-เรสท์ ซับ-เวย์ สเต-ชั่น', meaning: 'สถานีรถไฟใต้ดินที่ใกล้ที่สุดอยู่ที่ไหน (ตอบ: บอกสถานที่)' },
+          { id: '6-5', category: 'WHEN (เมื่อไหร่)', en: 'When is the deadline?', spell: 'W-H-E-N I-S T-H-E D-E-A-D-L-I-N-E', read: 'เว็น อิส เดอะ เดด-ไลน์', meaning: 'กำหนดส่งงานคือเมื่อไหร่ (ตอบ: บอกวัน/วันที่)' },
+          { id: '6-6', category: 'WHY (ทำไม)', en: 'Why is the flight delayed?', spell: 'W-H-Y I-S T-H-E F-L-I-G-H-T D-E-L-A-Y-E-D', read: 'วาย อิส เดอะ ไฟลท์ ดิ-เลย์ด', meaning: 'ทำไมเที่ยวบินถึงล่าช้า (ตอบ: Because... เพราะว่า...)' },
+          { id: '6-7', category: 'HOW (อย่างไร)', en: 'How do you spell your last name?', spell: 'H-O-W D-O Y-O-U S-P-E-L-L', read: 'ฮาว ดู ยู สเปล ยัวร์ ลาสท์ เนม', meaning: 'นามสกุลของคุณสะกดอย่างไร' },
+          { id: '6-8', category: 'HOW MUCH (เท่าไหร่)', en: 'How much does this cost?', spell: 'H-O-W M-U-C-H D-O-E-S T-H-I-S C-O-S-T', read: 'ฮาว มัช ดัส ดิส คอสต์', meaning: 'อันนี้ราคาเท่าไหร่ครับ/คะ' },
+        ],
+        quiz: [
+          {
+            question: 'หากต้องการถามว่า "กำหนดส่งงานคือเมื่อไหร่" ต้องขึ้นต้นด้วยคำถามใด?',
+            options: ['When (เมื่อไหร่)', 'Where (ที่ไหน)', 'Who (ใคร)'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! When (เว็น) แปลว่า เมื่อไหร่ ใช้ถามถึงวันหรือช่วงเวลา เช่น When is the deadline?',
+          },
+          {
+            question: 'คำถาม "How do you spell your last name?" แปลว่าอะไร?',
+            options: [
+              'นามสกุลของคุณสะกดอย่างไร',
+              'บ้านของคุณอยู่ที่ไหน',
+              'คุณทำงานแผนกอะไร',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! Spell แปลว่า สะกดคำ ใช้บ่อยมากเวลาลงทะเบียนโรงแรมหรือกรอกเอกสารครับ',
+          },
+        ],
+      },
+      {
+        id: 7,
+        volume: 2,
+        volumeTitle: 'เล่มที่ 2: การสร้างประโยค การสื่อสารในชีวิตประจำวัน และตัวเลขเวลา',
+        title: 'บทที่ 7: ตัวเลข 0–1,000,000 การบอกราคา การต่อรอง และการเงินเบื้องต้น',
+        subtitle: 'นับเลขตั้งแต่ศูนย์ถึงหนึ่งล้าน วิธีอ่านราคาสินค้า ส่วนลด ภาษี และคำศัพท์ทางการเงินที่ใช้ในชีวิตประจำวัน',
+        guidance: 'หลักการอ่านเลขหลักพันและหลักล้าน: Hundred = ร้อย (100), Thousand = พัน (1,000), Million = ล้าน (1,000,000) เช่น 2,500 อ่านว่า Two thousand five hundred ครับ',
+        type: 'standard',
+        items: [
+          { id: '7-1', category: 'หลักหน่วย 0–9', en: '0 - Zero / Oh', spell: 'Z-E-R-O', read: 'ซี-โร่ / โอ (นิยมอ่าน โอ ในเบอร์โทร)', meaning: 'ศูนย์' },
+          { id: '7-2', category: 'หลักหน่วย 0–9', en: '1, 2, 3, 4, 5', spell: 'O-N-E, T-W-O, T-H-R-E-E, F-O-U-R, F-I-V-E', read: 'วัน, ทู, ทรี, โฟร์, ไฟฟ์', meaning: 'หนึ่ง, สอง, สาม, สี่, ห้า' },
+          { id: '7-3', category: 'หลักหน่วย 0–9', en: '6, 7, 8, 9, 10', spell: 'S-I-X, S-E-V-E-N, E-I-G-H-T, N-I-N-E, T-E-N', read: 'ซิกซ์, เซ-เว่น, เอท, ไนน์, เท็น', meaning: 'หก, เจ็ด, แปด, เก้า, สิบ' },
+          { id: '7-4', category: 'หลักสิบ 11–90', en: '11 - Eleven / 12 - Twelve', spell: 'E-L-E-V-E-N / T-W-E-L-V-E', read: 'อิ-เลฟ-เว่น / ทเวลฟ์', meaning: 'สิบเอ็ด / สิบสอง' },
+          { id: '7-5', category: 'หลักสิบ 11–90', en: '15 - Fifteen / 50 - Fifty', spell: 'F-I-F-T-E-E-N / F-I-F-T-Y', read: 'ฟิฟ-ทีน (15) / ฟิฟ-ตี้ (50)', meaning: 'สิบห้า / ห้าสิบ (สังเกตเสียงท้าย -teen กับ -ty)' },
+          { id: '7-6', category: 'หลักร้อย-พัน-ล้าน', en: '100 - One hundred', spell: 'O-N-E H-U-N-D-R-E-D', read: 'วัน ฮัน-เดร็ด', meaning: 'หนึ่งร้อย (100)' },
+          { id: '7-7', category: 'หลักร้อย-พัน-ล้าน', en: '1,000 - One thousand', spell: 'O-N-E T-H-O-U-S-A-N-D', read: 'วัน เธา-ซันด์', meaning: 'หนึ่งพัน (1,000)' },
+          { id: '7-8', category: 'หลักร้อย-พัน-ล้าน', en: '10,000 - Ten thousand', spell: 'T-E-N T-H-O-U-S-A-N-D', read: 'เท็น เธา-ซันด์', meaning: 'หนึ่งหมื่น (10,000)' },
+          { id: '7-9', category: 'หลักร้อย-พัน-ล้าน', en: '100,000 - One hundred thousand', spell: 'O-N-E H-U-N-D-R-E-D T-H-O-U-S-A-N-D', read: 'วัน ฮัน-เดร็ด เธา-ซันด์', meaning: 'หนึ่งแสน (100,000)' },
+          { id: '7-10', category: 'หลักร้อย-พัน-ล้าน', en: '1,000,000 - One million', spell: 'O-N-E M-I-L-L-I-O-N', read: 'วัน มิล-เลียน', meaning: 'หนึ่งล้าน (1,000,000)' },
+          { id: '7-11', category: 'ราคาและการต่อรอง', en: 'The total is 1,250 baht.', spell: 'T-H-E T-O-T-A-L I-S', read: 'เดอะ โท-ทัล อิส วัน เธา-ซันด์ ทู ฮัน-เดร็ด ฟิฟ-ตี้ บาท', meaning: 'ยอดรวมทั้งหมดคือ 1,250 บาทครับ/ค่ะ' },
+          { id: '7-12', category: 'ราคาและการต่อรอง', en: 'Can you give me a discount?', spell: 'G-I-V-E M-E A D-I-S-C-O-U-N-T', read: 'แคน ยู กิฟ มี อะ ดิส-เคานท์', meaning: 'ลดราคาให้หน่อยได้ไหมครับ/คะ' },
+          { id: '7-13', category: 'การเงินเบื้องต้น', en: 'Do you accept credit cards or QR transfer?', spell: 'A-C-C-E-P-T C-R-E-D-I-T C-A-R-D-S', read: 'ดู ยู แอค-เซ็ปท์ เคร-ดิต คาร์ดส์ ออร์ คิวอาร์ ทรานส์-เฟอร์', meaning: 'รับบัตรเครดิตหรือโอนผ่านคิวอาร์โค้ดไหมครับ/คะ' },
+        ],
+        quiz: [
+          {
+            question: 'ตัวเลข "1,000,000" (หนึ่งล้าน) ภาษาอังกฤษอ่านว่าอย่างไร?',
+            options: ['One million (วัน มิล-เลียน)', 'One thousand (วัน เธา-ซันด์)', 'One hundred (วัน ฮัน-เดร็ด)'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! Million (มิล-เลียน) แปลว่า ล้าน ดังนั้น 1,000,000 คือ One million ครับ',
+          },
+          {
+            question: 'เมื่อต้องการขอลดราคาสินค้าอย่างสุภาพ ควรพูดประโยคใด?',
+            options: [
+              'Can you give me a discount?',
+              'Where is the airport?',
+              'I am a manager.',
+            ],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Discount (ดิส-เคานท์) แปลว่า ส่วนลดครับ',
+          },
+        ],
+      },
+      {
+        id: 8,
+        volume: 2,
+        volumeTitle: 'เล่มที่ 2: การสร้างประโยค การสื่อสารในชีวิตประจำวัน และตัวเลขเวลา',
+        title: 'บทที่ 8: วันทั้ง 7 เดือนทั้ง 12 การบอกเวลา (นาฬิกา) และการนัดหมายเวลา',
+        subtitle: 'ครบทั้งชื่อวันในสัปดาห์ เดือนทั้ง 12 เดือน วิธีอ่านเวลาแบบอเมริกัน (ชั่วโมง+นาที) และประโยคนัดหมาย',
+        guidance: 'คำบุพบทบอกเวลาจำง่ายมาก: ใช้ "on" กับวัน (on Monday), ใช้ "in" กับเดือน (in January), และใช้ "at" กับเวลา (at 9:00 AM) ครับ',
+        type: 'standard',
+        referenceTable: {
+          title: 'ตารางเดือนทั้ง 12 เดือน (12 Months of the Year)',
+          headers: ['ลำดับ', 'เดือนภาษาอังกฤษ', 'คำอ่านเทียบเสียงไทย', 'ลำดับ', 'เดือนภาษาอังกฤษ', 'คำอ่านเทียบเสียงไทย'],
+          rows: [
+            ['1', 'January (Jan)', 'แจน-ยัว-รี่ (มกราคม)', '7', 'July (Jul)', 'จู-ลาย (กรกฎาคม)'],
+            ['2', 'February (Feb)', 'เฟบ-บรัว-รี่ (กุมภาพันธ์)', '8', 'August (Aug)', 'ออ-กัสท์ (สิงหาคม)'],
+            ['3', 'March (Mar)', 'มาร์ช (มีนาคม)', '9', 'September (Sep)', 'เซ็พ-เท็ม-เบอร์ (กันยายน)'],
+            ['4', 'April (Apr)', 'เอ-พริล (เมษายน)', '10', 'October (Oct)', 'อ็อค-โท-เบอร์ (ตุลาคม)'],
+            ['5', 'May (May)', 'เมย์ (พฤษภาคม)', '11', 'November (Nov)', 'โน-เว็ม-เบอร์ (พฤศจิกายน)'],
+            ['6', 'June (Jun)', 'จูน (มิถุนายน)', '12', 'December (Dec)', 'ดิ-เซ็ม-เบอร์ (ธันวาคม)'],
+          ],
+        },
+        items: [
+          { id: '8-1', category: 'วันทั้ง 7', en: 'Monday / Tuesday / Wednesday', spell: 'M-O-N-D-A-Y / T-U-E-S-D-A-Y / W-E-D-N-E-S-D-A-Y', read: 'มัน-เดย์ (จันทร์) / ทิวส์-เดย์ (อังคาร) / เวนส์-เดย์ (พุธ)', meaning: 'วันจันทร์, วันอังคาร, วันพุธ' },
+          { id: '8-2', category: 'วันทั้ง 7', en: 'Thursday / Friday', spell: 'T-H-U-R-S-D-A-Y / F-R-I-D-A-Y', read: 'เธิร์ส-เดย์ (พฤหัสบดี) / ฟราย-เดย์ (ศุกร์)', meaning: 'วันพฤหัสบดี, วันศุกร์' },
+          { id: '8-3', category: 'วันทั้ง 7', en: 'Saturday / Sunday (Weekend)', spell: 'S-A-T-U-R-D-A-Y / S-U-N-D-A-Y', read: 'แซท-เทอร์-เดย์ (เสาร์) / ซัน-เดย์ (อาทิตย์)', meaning: 'วันเสาร์, วันอาทิตย์ (วันหยุดสุดสัปดาห์ = Weekend)' },
+          { id: '8-4', category: 'การบอกเวลา (นาฬิกา)', en: 'What time is it now?', spell: 'W-H-A-T T-I-M-E I-S I-T N-O-W', read: 'ว็อท ไทม์ อิส อิท นาว', meaning: 'ตอนนี้กี่โมงแล้วครับ/คะ' },
+          { id: '8-5', category: 'การบอกเวลา (นาฬิกา)', en: 'It is 8:00 AM. (Eight o\'clock)', spell: 'E-I-G-H-T O-C-L-O-C-K A-M', read: 'อิท อิส เอท โอ-คล็อก เอเอ็ม', meaning: 'เวลา 08:00 น. (แปดโมงเช้า — AM ใช้ตั้งแต่ 00:00 ถึง 11:59 น.)' },
+          { id: '8-6', category: 'การบอกเวลา (นาฬิกา)', en: 'It is 1:15 PM. (One fifteen PM)', spell: 'O-N-E F-I-F-T-E-E-N P-M', read: 'อิท อิส วัน ฟิฟ-ทีน พีเอ็ม', meaning: 'เวลา 13:15 น. (บ่ายโมงสิบห้านาที — PM ใช้ตั้งแต่ 12:00 ถึง 23:59 น.)' },
+          { id: '8-7', category: 'การบอกเวลา (นาฬิกา)', en: 'It is 4:30 PM. (Half past four)', spell: 'F-O-U-R T-H-I-R-T-Y P-M', read: 'อิท อิส โฟร์ เธอร์-ตี้ พีเอ็ม', meaning: 'เวลา 16:30 น. (สี่โมงครึ่งตอนเย็น)' },
+          { id: '8-8', category: 'การนัดหมายเวลา', en: 'Let\'s meet on Friday at 10:00 AM.', spell: 'M-E-E-T O-N F-R-I-D-A-Y A-T T-E-N A-M', read: 'เล็ทส์ มีท ออน ฟราย-เดย์ แอท เท็น เอเอ็ม', meaning: 'เรามาพบกันวันศุกร์เวลา 10 โมงเช้านะครับ/คะ' },
+          { id: '8-9', category: 'การนัดหมายเวลา', en: 'The event is in October.', spell: 'I-N O-C-T-O-B-E-R', read: 'ดิ อี-เว้นท์ อิส อิน อ็อค-โท-เบอร์', meaning: 'งานจัดขึ้นในเดือนตุลาคม' },
+        ],
+        quiz: [
+          {
+            question: 'คำบุพบท (Preposition) ใดใช้คู่กับวันในสัปดาห์ เช่น "... Monday"?',
+            options: ['on (on Monday)', 'in (in Monday)', 'at (at Monday)'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! ใช้ on กับวัน (on Monday), ใช้ in กับเดือน (in January), และใช้ at กับเวลา (at 9:00 AM) ครับ',
+          },
+          {
+            question: 'ช่วงเวลา "2:30 PM" ตรงกับเวลาใดในประเทศไทย?',
+            options: ['14:30 น. (บ่ายสองโมงครึ่ง)', '02:30 น. (ตีสองครึ่ง)', '20:30 น. (สองทุ่มครึ่ง)'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! PM คือช่วงหลังเที่ยงวันถึงก่อนเที่ยงคืน ดังนั้น 2:30 PM คือ 14:30 น. ครับ',
+          },
+        ],
+      },
+      {
+        id: 9,
+        volume: 2,
+        volumeTitle: 'เล่มที่ 2: การสร้างประโยค การสื่อสารในชีวิตประจำวัน และตัวเลขเวลา',
+        title: 'บทที่ 9: บทสนทนาในชีวิตประจำวัน (สั่งอาหาร ถามทาง และซื้อของ)',
+        subtitle: 'จำลองสถานการณ์จริง 3 เหตุการณ์ สามารถกดปุ่ม "ฟังทั้งบทสนทนา" เพื่อฟังต่อเนื่องพร้อมไฮไลต์ทีละบรรทัด',
+        guidance: 'วลีสุภาพ "I would like..." (ไอ วูด ไลค์ = ฉันขอรับ...) ใช้สั่งอาหารและซื้อของได้สุภาพกว่าคำว่า "I want..." มากครับ',
+        type: 'dialogue',
+        items: [
+          // สถานการณ์ที่ 1: สั่งอาหารและเครื่องดื่ม
+          {
+            id: '9-1',
+            category: 'สถานการณ์ 1: ร้านอาหารและคาเฟ่',
+            speaker: 'พนักงาน',
+            en: 'Welcome! What would you like to order today?',
+            spell: 'W-H-A-T W-O-U-L-D Y-O-U L-I-K-E T-O O-R-D-E-R',
+            read: 'เวล-คัม ว็อท วูด ยู ไลค์ ทู ออ-เดอร์ ทู-เดย์',
+            meaning: 'ยินดีต้อนรับครับ/ค่ะ วันนี้รับอะไรดีครับ/คะ',
+          },
+          {
+            id: '9-2',
+            category: 'สถานการณ์ 1: ร้านอาหารและคาเฟ่',
+            speaker: 'คุณ (ลูกค้า)',
+            en: 'I would like an iced latte and pad thai, please.',
+            spell: 'I W-O-U-L-D L-I-K-E A-N I-C-E-D L-A-T-T-E',
+            read: 'ไอ วูด ไลค์ แอน ไอซ์ ลา-เต้ แอนด์ ผัดไทย พลีส',
+            meaning: 'ขอลาเต้เย็นหนึ่งแก้วกับผัดไทยหนึ่งจานครับ/ค่ะ',
+          },
+          {
+            id: '9-3',
+            category: 'สถานการณ์ 1: ร้านอาหารและคาเฟ่',
+            speaker: 'คุณ (ลูกค้า)',
+            en: 'Not too spicy, please. And could I have the bill?',
+            spell: 'N-O-T T-O-O S-P-I-C-Y / H-A-V-E T-H-E B-I-L-L',
+            read: 'น็อท ทู สไป-ซี่ พลีส แอนด์ คูด ไอ แฮฟ เดอะ บิล',
+            meaning: 'ขอไม่เผ็ดมากนะครับ/คะ และขอเช็กบิลด้วยครับ/ค่ะ',
+          },
+          // สถานการณ์ที่ 2: การถามทางและการเดินทาง
+          {
+            id: '9-4',
+            category: 'สถานการณ์ 2: การถามทางและเดินทาง',
+            speaker: 'คุณ (ผู้เดินทาง)',
+            en: 'Excuse me, how can I get to Siam Station?',
+            spell: 'H-O-W C-A-N I G-E-T T-O S-I-A-M S-T-A-T-I-O-N',
+            read: 'เอ็กซ์-คิวส์ มี ฮาว แคน ไอ เก็ท ทู สยาม สเต-ชั่น',
+            meaning: 'ขอโทษครับ/ค่ะ ฉันจะไปสถานีสยามได้อย่างไรครับ/คะ',
+          },
+          {
+            id: '9-5',
+            category: 'สถานการณ์ 2: การถามทางและเดินทาง',
+            speaker: 'ผู้บอกทาง',
+            en: 'Go straight ahead for 200 meters, then turn right.',
+            spell: 'G-O S-T-R-A-I-G-H-T / T-U-R-N R-I-G-H-T',
+            read: 'โก สเตรท อะ-เฮด ฟอร์ ทู ฮัน-เดร็ด มี-เทอร์ส เด็น เทิร์น ไรท์',
+            meaning: 'เดินตรงไปข้างหน้าประมาณ 200 เมตร แล้วเลี้ยวขวาครับ/ค่ะ',
+          },
+          // สถานการณ์ที่ 3: การซื้อของในร้านค้า
+          {
+            id: '9-6',
+            category: 'สถานการณ์ 3: การซื้อของและชำระเงิน',
+            speaker: 'คุณ (ผู้ซื้อ)',
+            en: 'Do you have this shirt in a larger size?',
+            spell: 'L-A-R-G-E-R S-I-Z-E',
+            read: 'ดู ยู แฮฟ ดิส เชิร์ท อิน อะ ลาร์-เจอร์ ไซส์',
+            meaning: 'เสื้อตัวนี้มีขนาดใหญ่กว่านี้ไหมครับ/คะ',
+          },
+          {
+            id: '9-7',
+            category: 'สถานการณ์ 3: การซื้อของและชำระเงิน',
+            speaker: 'พนักงานขาย',
+            en: 'Yes, we have size L. The fitting room is over there.',
+            spell: 'F-I-T-T-I-N-G R-O-O-M',
+            read: 'เยส วี แฮฟ ไซส์ แอล เดอะ ฟิท-ทิง รูม อิส โอ-เวอร์ แดร์',
+            meaning: 'มีไซส์ L ครับ/ค่ะ ห้องลองเสื้ออยู่ทางโน้นครับ/ค่ะ',
+          },
+        ],
+        quiz: [
+          {
+            question: 'คำว่า "Fitting room" ในร้านขายเสื้อผ้าหมายถึงห้องอะไร?',
+            options: ['ห้องลองเสื้อ', 'ห้องประชุม', 'ห้องเก็บเอกสาร'],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! Fitting room (ฟิท-ทิง รูม) แปลว่า ห้องลองเสื้อครับ',
+          },
+          {
+            question: 'ประโยค "Go straight ahead, then turn right." บอกให้เดินไปทางใด?',
+            options: [
+              'เดินตรงไปข้างหน้า แล้วเลี้ยวขวา',
+              'เดินย้อนกลับหลัง แล้วเลี้ยวซ้าย',
+              'ขึ้นบันไดเลื่อนไปชั้นสอง',
+            ],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Go straight = เดินตรงไป, Turn right = เลี้ยวขวาครับ',
+          },
+        ],
+      },
+
+      // =======================================================================
+      // VOLUME 3: WORKPLACE & PRACTICAL COMMUNICATION (LESSONS 10-13)
+      // =======================================================================
+      {
+        id: 10,
+        volume: 3,
+        volumeTitle: 'เล่มที่ 3: ภาษาอังกฤษในการทำงาน การติดต่อประสานงาน และสถานการณ์จริง',
+        title: 'บทที่ 10: คำศัพท์สำนักงาน ตำแหน่งงาน แผนกต่างๆ และอุปกรณ์ออฟฟิศ (24 คำสำคัญ)',
+        subtitle: 'ครบทั้งโครงสร้างบริษัท ตำแหน่งงาน แผนกสำคัญ เอกสารธุรกิจ และอุปกรณ์สำนักงานพร้อมคำสะกดและคำอ่าน',
+        guidance: 'สังเกตคำศัพท์ธุรกิจที่มักออกเสียงผิดบ่อย: Receipt (รี-ซีท = ใบเสร็จ ไม่ออกเสียง P) และ Colleague (คอล-ลีก = เพื่อนร่วมงาน)',
+        type: 'standard',
+        items: [
+          // หมวด 1: ตำแหน่งงานและบุคลากร (6 คำ)
+          { id: '10-1', category: 'ตำแหน่งงานและบุคลากร', en: 'Executive / Director', spell: 'D-I-R-E-C-T-O-R', read: 'เอ็ก-เซค-คิว-ทิฟ / ได-เรค-เตอร์', meaning: 'ผู้บริหาร / ผู้อำนวยการ' },
+          { id: '10-2', category: 'ตำแหน่งงานและบุคลากร', en: 'Manager', spell: 'M-A-N-A-G-E-R', read: 'แมน-เน-เจอร์', meaning: 'ผู้จัดการ' },
+          { id: '10-3', category: 'ตำแหน่งงานและบุคลากร', en: 'Supervisor', spell: 'S-U-P-E-R-V-I-S-O-R', read: 'ซู-เพอร์-ไว-เซอร์', meaning: 'หัวหน้างาน' },
+          { id: '10-4', category: 'ตำแหน่งงานและบุคลากร', en: 'Colleague', spell: 'C-O-L-L-E-A-G-U-E', read: 'คอล-ลีก', meaning: 'เพื่อนร่วมงาน' },
+          { id: '10-5', category: 'ตำแหน่งงานและบุคลากร', en: 'Client / Customer', spell: 'C-L-I-E-N-T / C-U-S-T-O-M-E-R', read: 'ไคล-เอ้นท์ / คัส-โท-เมอร์', meaning: 'ลูกค้า (Client นิยมใช้กับลูกค้าองค์กร/บริการ)' },
+          { id: '10-6', category: 'ตำแหน่งงานและบุคลากร', en: 'Supplier / Vendor', spell: 'S-U-P-P-L-I-E-R', read: 'ซัพ-พลาย-เออร์ / เว็น-เดอร์', meaning: 'ผู้จัดจำหน่าย / คู่ค้าผู้ส่งสินค้า' },
+          // หมวด 2: แผนกต่างๆ ในบริษัท (6 คำ)
+          { id: '10-7', category: 'แผนกต่างๆ ในองค์กร', en: 'Human Resources (HR)', spell: 'H-U-M-A-N R-E-S-O-U-R-C-E-S', read: 'ฮิว-แมน รี-ซอร์ส-เซส (เอชอาร์)', meaning: 'ฝ่ายทรัพยากรบุคคล' },
+          { id: '10-8', category: 'แผนกต่างๆ ในองค์กร', en: 'Accounting & Finance', spell: 'A-C-C-O-U-N-T-I-N-G', read: 'แอค-เคาน์-ทิง แอนด์ ไฟ-แนนซ์', meaning: 'ฝ่ายบัญชีและการเงิน' },
+          { id: '10-9', category: 'แผนกต่างๆ ในองค์กร', en: 'Sales & Marketing', spell: 'S-A-L-E-S / M-A-R-K-E-T-I-N-G', read: 'เซลส์ แอนด์ มาร์-เก็ต-ทิง', meaning: 'ฝ่ายขายและการตลาด' },
+          { id: '10-10', category: 'แผนกต่างๆ ในองค์กร', en: 'Customer Service', spell: 'C-U-S-T-O-M-E-R S-E-R-V-I-C-E', read: 'คัส-โท-เมอร์ เซอร์-วิส', meaning: 'ฝ่ายบริการลูกค้า' },
+          { id: '10-11', category: 'แผนกต่างๆ ในองค์กร', en: 'Purchasing / Procurement', spell: 'P-U-R-C-H-A-S-I-N-G', read: 'เพอร์-เชส-ซิง', meaning: 'ฝ่ายจัดซื้อ' },
+          { id: '10-12', category: 'แผนกต่างๆ ในองค์กร', en: 'Operations / Production', spell: 'O-P-E-R-A-T-I-O-N-S', read: 'ออพ-เพอ-เร-ชั่นส์ / โพร-ดัก-ชั่น', meaning: 'ฝ่ายปฏิบัติการ / ฝ่ายผลิต' },
+          // หมวด 3: เอกสารธุรกิจสำคัญ (6 คำ)
+          { id: '10-13', category: 'เอกสารธุรกิจ', en: 'Quotation', spell: 'Q-U-O-T-A-T-I-O-N', read: 'โคว-เท-ชั่น', meaning: 'ใบเสนอราคา' },
+          { id: '10-14', category: 'เอกสารธุรกิจ', en: 'Purchase Order (PO)', spell: 'P-U-R-C-H-A-S-E O-R-D-E-R', read: 'เพอร์-เชส ออ-เดอร์ (พีโอ)', meaning: 'ใบสั่งซื้อ' },
+          { id: '10-15', category: 'เอกสารธุรกิจ', en: 'Invoice', spell: 'I-N-V-O-I-C-E', read: 'อิน-วอยซ์', meaning: 'ใบแจ้งหนี้ / ใบกำกับสินค้า' },
+          { id: '10-16', category: 'เอกสารธุรกิจ', en: 'Receipt', spell: 'R-E-C-E-I-P-T', read: 'รี-ซีท', meaning: 'ใบเสร็จรับเงิน (ไม่ออกเสียงตัว P)' },
+          { id: '10-17', category: 'เอกสารธุรกิจ', en: 'Contract / Agreement', spell: 'C-O-N-T-R-A-C-T', read: 'คอน-แทรคท์ / อะ-กรี-เม้นท์', meaning: 'สัญญา / ข้อตกลง' },
+          { id: '10-18', category: 'เอกสารธุรกิจ', en: 'Report', spell: 'R-E-P-O-R-T', read: 'รี-พอร์ท', meaning: 'รายงาน' },
+          // หมวด 4: อุปกรณ์และสถานที่ในออฟฟิศ (6 คำ)
+          { id: '10-19', category: 'อุปกรณ์และสถานที่ออฟฟิศ', en: 'Conference Room', spell: 'C-O-N-F-E-R-E-N-C-E R-O-O-M', read: 'คอน-เฟอ-เรนซ์ รูม', meaning: 'ห้องประชุมใหญ่' },
+          { id: '10-20', category: 'อุปกรณ์และสถานที่ออฟฟิศ', en: 'Reception Desk', spell: 'R-E-C-E-P-T-I-O-N D-E-S-K', read: 'รี-เซ็พ-ชั่น เดสก์', meaning: 'เคาน์เตอร์ต้อนรับส่วนหน้า' },
+          { id: '10-21', category: 'อุปกรณ์และสถานที่ออฟฟิศ', en: 'Printer / Scanner', spell: 'P-R-I-N-T-E-R / S-C-A-N-N-E-R', read: 'พริ้น-เตอร์ / สแกน-เนอร์', meaning: 'เครื่องพิมพ์เอกสาร / เครื่องสแกน' },
+          { id: '10-22', category: 'อุปกรณ์และสถานที่ออฟฟิศ', en: 'Laptop', spell: 'L-A-P-T-O-P', read: 'แล็ป-ท็อป', meaning: 'คอมพิวเตอร์โน้ตบุ๊ก' },
+          { id: '10-23', category: 'อุปกรณ์และสถานที่ออฟฟิศ', en: 'ID Badge / Access Card', spell: 'A-C-C-E-S-S C-A-R-D', read: 'ไอดี แบดจ์ / แอค-เซส คาร์ด', meaning: 'บัตรพนักงาน / บัตรผ่านเข้าออกอาคาร' },
+          { id: '10-24', category: 'อุปกรณ์และสถานที่ออฟฟิศ', en: 'Stationery', spell: 'S-T-A-T-I-O-N-E-R-Y', read: 'สเต-ชั่น-เนอ-รี่', meaning: 'เครื่องเขียนและอุปกรณ์สำนักงาน' },
+        ],
+        quiz: [
+          {
+            question: 'เอกสาร "Quotation" และ "Invoice" ต่างกันอย่างไร?',
+            options: [
+              'Quotation คือใบเสนอราคา ส่วน Invoice คือใบแจ้งหนี้',
+              'Quotation คือใบเสร็จรับเงิน ส่วน Invoice คือสัญญาจ้างงาน',
+              'Quotation คือบัตรพนักงาน ส่วน Invoice คือนามบัตร',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! Quotation (โคว-เท-ชั่น) = ใบเสนอราคา และ Invoice (อิน-วอยซ์) = ใบแจ้งหนี้ครับ',
+          },
+          {
+            question: 'คำว่า "Colleague" (C-O-L-L-E-A-G-U-E) อ่านออกเสียงและแปลว่าอะไร?',
+            options: ['คอล-ลีก — เพื่อนร่วมงาน', 'ไคล-เอ้นท์ — ลูกค้า', 'ได-เรค-เตอร์ — ผู้อำนวยการ'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Colleague (คอล-ลีก) แปลว่า เพื่อนร่วมงานครับ',
+          },
+        ],
+      },
+      {
+        id: 11,
+        volume: 3,
+        volumeTitle: 'เล่มที่ 3: ภาษาอังกฤษในการทำงาน การติดต่อประสานงาน และสถานการณ์จริง',
+        title: 'บทที่ 11: บทสนทนาการต้อนรับผู้มาติดต่อ (Visitors) และการรับโทรศัพท์ทางธุรกิจ',
+        subtitle: 'ฝึกบทสนทนาจริงหน้าเคาน์เตอร์ต้อนรับ การแลกบัตรผู้มาติดต่อ การรับสาย โอนสาย และรับฝากข้อความ',
+        guidance: 'ในการรับโทรศัพท์ทางธุรกิจ ควรพูดด้วยน้ำเสียงสุภาพและชัดเจน กดปุ่ม "ฟังทั้งบทสนทนา" เพื่อซ้อมจังหวะการโต้ตอบจริงครับ',
+        type: 'dialogue',
+        items: [
+          // ส่วนที่ 1: การต้อนรับผู้มาติดต่อ (Visitors)
+          {
+            id: '11-1',
+            category: 'ส่วนที่ 1: การต้อนรับผู้มาติดต่อ (Visitors)',
+            speaker: 'พนักงานต้อนรับ',
+            en: 'Good morning, welcome to Siam Tech. How may I assist you?',
+            spell: 'H-O-W M-A-Y I A-S-S-I-S-T Y-O-U',
+            read: 'กุด มอร์-นิง เวล-คัม ทู สยาม เทค ฮาว เมย์ ไอ แอส-ซิสท์ ยู',
+            meaning: 'สวัสดีตอนเช้า ยินดีต้อนรับสู่บริษัทสยามเทค มีอะไรให้ช่วยไหมครับ/คะ',
+          },
+          {
+            id: '11-2',
+            category: 'ส่วนที่ 1: การต้อนรับผู้มาติดต่อ (Visitors)',
+            speaker: 'ผู้มาติดต่อ',
+            en: 'Hello, I have a 10 AM appointment with Khun Nida from HR.',
+            spell: 'I H-A-V-E A-N A-P-P-O-I-N-T-M-E-N-T',
+            read: 'เฮล-โล ไอ แฮฟ อะ เท็น เอเอ็ม แอพ-พอยท์-เม้นท์ วิธ คุณนิดา ฟรอม เอชอาร์',
+            meaning: 'สวัสดีครับ/ค่ะ ผม/ดิฉันมีนัดเวลา 10 โมงเช้ากับคุณนิดา ฝ่ายบุคคล',
+          },
+          {
+            id: '11-3',
+            category: 'ส่วนที่ 1: การต้อนรับผู้มาติดต่อ (Visitors)',
+            speaker: 'พนักงานต้อนรับ',
+            en: 'Certainly. May I have your name and ID card for a visitor pass, please?',
+            spell: 'V-I-S-I-T-O-R P-A-S-S',
+            read: 'เซอร์-เทิน-ลี่ เมย์ ไอ แฮฟ ยัวร์ เนม แอนด์ ไอดี คาร์ด ฟอร์ อะ วิ-สิ-เตอร์ พาส พลีส',
+            meaning: 'ได้ครับ/ค่ะ ขอทราบชื่อและบัตรประชาชนเพื่อออกบัตรผู้มาติดต่อสักครู่นะครับ/คะ',
+          },
+          {
+            id: '11-4',
+            category: 'ส่วนที่ 1: การต้อนรับผู้มาติดต่อ (Visitors)',
+            speaker: 'พนักงานต้อนรับ',
+            en: 'Please have a seat in the lounge. I will inform her right away.',
+            spell: 'I W-I-L-L I-N-F-O-R-M H-E-R R-I-G-H-T A-W-A-Y',
+            read: 'พลีส แฮฟ อะ ซีท อิน เดอะ เลาจน์ ไอ วิล อิน-ฟอร์ม เฮอร์ ไรท์ อะ-เวย์',
+            meaning: 'เชิญนั่งรอที่ห้องรับรองสักครู่นะครับ/คะ ดิฉันจะรีบแจ้งคุณนิดาให้ทันที',
+          },
+          // ส่วนที่ 2: การรับโทรศัพท์ทางธุรกิจ (Business Phone Calls)
+          {
+            id: '11-5',
+            category: 'ส่วนที่ 2: การรับโทรศัพท์ทางธุรกิจ (Business Phone Calls)',
+            speaker: 'ผู้รับสาย',
+            en: 'Good afternoon, Sales Department, Somchai speaking.',
+            spell: 'S-A-L-E-S D-E-P-A-R-T-M-E-N-T S-O-M-C-H-A-I S-P-E-A-K-I-N-G',
+            read: 'กุด อาฟ-เทอร์-นูน เซลส์ ดิ-พาร์ท-เม้นท์ สมชาย สปีค-กิง',
+            meaning: 'สวัสดีตอนบ่าย ฝ่ายขาย สมชายพูดสายครับ',
+          },
+          {
+            id: '11-6',
+            category: 'ส่วนที่ 2: การรับโทรศัพท์ทางธุรกิจ (Business Phone Calls)',
+            speaker: 'ผู้โทรเข้า',
+            en: 'Hello, could you put me through to Mr. David, please?',
+            spell: 'P-U-T M-E T-H-R-O-U-G-H T-O',
+            read: 'เฮล-โล คูด ยู พุท มี ทรู ทู มิส-เตอร์ เดวิด พลีส',
+            meaning: 'สวัสดีครับ/ค่ะ ช่วยโอนสายไปที่คุณเดวิดหน่อยได้ไหมครับ/คะ',
+          },
+          {
+            id: '11-7',
+            category: 'ส่วนที่ 2: การรับโทรศัพท์ทางธุรกิจ (Business Phone Calls)',
+            speaker: 'ผู้รับสาย',
+            en: 'I am sorry, he is on another line. Would you like to leave a message?',
+            spell: 'O-N A-N-O-T-H-E-R L-I-N-E / L-E-A-V-E A M-E-S-S-A-G-E',
+            read: 'ไอ แอม ซอร์-รี่ ฮี อิส ออน อะ-นัท-เธอร์ ไลน์ วูด ยู ไลค์ ทู ลีฟ อะ เมส-เสจ',
+            meaning: 'ขออภัยครับ ตอนนี้เขากำลังติดอีกสายอยู่ ต้องการฝากข้อความไว้ไหมครับ',
+          },
+          {
+            id: '11-8',
+            category: 'ส่วนที่ 2: การรับโทรศัพท์ทางธุรกิจ (Business Phone Calls)',
+            speaker: 'ผู้โทรเข้า',
+            en: 'Yes, please ask him to call me back at 081-234-5678.',
+            spell: 'C-A-L-L M-E B-A-C-K',
+            read: 'เยส พลีส อาสค์ ฮิม ทู คอล มี แบ็ค แอท โอ-เอท-วัน ทู-ทรี-โฟร์ ไฟฟ์-ซิกซ์-เซเว่น-เอท',
+            meaning: 'ครับ/ค่ะ รบกวนแจ้งให้เขาโทรกลับที่เบอร์ 081-234-5678 ด้วยครับ/ค่ะ',
+          },
+        ],
+        quiz: [
+          {
+            question: 'สำนวนทางโทรศัพท์ "Could you put me through to Mr. David?" แปลว่าอะไร?',
+            options: [
+              'ช่วยโอนสายไปที่คุณเดวิดหน่อยได้ไหมครับ/คะ',
+              'คุณเดวิดอยู่ที่โรงอาหารหรือเปล่า',
+              'ขอวางสายก่อนนะครับ/คะ',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! "Put someone through to..." แปลว่า โอนสายโทรศัพท์ไปยังบุคคลนั้นครับ',
+          },
+          {
+            question: 'เมื่อต้องการบอกว่า "เขากำลังติดสายอื่นอยู่" ภาษาอังกฤษพูดอย่างไร?',
+            options: ['He is on another line.', 'He is in the kitchen.', 'He is on vacation.'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! "On another line" แปลว่า กำลังคุยโทรศัพท์อีกสายหนึ่งอยู่ครับ',
+          },
+        ],
+      },
+      {
+        id: 12,
+        volume: 3,
+        volumeTitle: 'เล่มที่ 3: ภาษาอังกฤษในการทำงาน การติดต่อประสานงาน และสถานการณ์จริง',
+        title: 'บทที่ 12: การนัดหมาย ประชุม การขอความช่วยเหลือ และการรายงานความคืบหน้างาน',
+        subtitle: 'ประโยคพร้อมใช้ในการประชุมงาน การอัปเดตสถานะงาน (Progress Update) การขอความร่วมมือ และการเลื่อนนัด',
+        guidance: 'คำศัพท์บอกสถานะงานที่ต้องรู้: On track (ตามแผน), In progress (กำลังดำเนินการ), Completed (เสร็จสมบูรณ์), Delayed (ล่าช้ากว่ากำหนด)',
+        type: 'standard',
+        items: [
+          { id: '12-1', category: 'การนัดหมายและประชุม', en: 'Let\'s schedule a meeting for Thursday at 2 PM.', spell: 'S-C-H-E-D-U-L-E A M-E-E-T-I-N-G', read: 'เล็ทส์ สเก็ด-จูล อะ มีท-ทิง ฟอร์ เธิร์ส-เดย์ แอท ทู พีเอ็ม', meaning: 'เรามานัดประชุมกันในวันพฤหัสบดีเวลาบ่ายสองโมงนะครับ/คะ' },
+          { id: '12-2', category: 'การนัดหมายและประชุม', en: 'Could we reschedule our meeting to next week?', spell: 'R-E-S-C-H-E-D-U-L-E', read: 'คูด วี รี-สเก็ด-จูล เอา-เออร์ มีท-ทิง ทู เน็กซ์ท วีค', meaning: 'เราขอเลื่อนการประชุมออกไปเป็นสัปดาห์หน้าได้ไหมครับ/คะ' },
+          { id: '12-3', category: 'การขอความช่วยเหลือ', en: 'Could you please double-check this document?', spell: 'D-O-U-B-L-E C-H-E-C-K', read: 'คูด ยู พลีส ดับ-เบิล เช็ค ดิส ดอค-คิว-เมนท์', meaning: 'รบกวนช่วยตรวจสอบเอกสารฉบับนี้อีกครั้งได้ไหมครับ/คะ' },
+          { id: '12-4', category: 'การขอความช่วยเหลือ', en: 'I need your approval before sending the quotation.', spell: 'N-E-E-D Y-O-U-R A-P-P-R-O-V-A-L', read: 'ไอ นีด ยัวร์ แอพ-พรูฟ-วัล บิ-ฟอร์ เซ็น-ดิง เดอะ โคว-เท-ชั่น', meaning: 'ฉันต้องการการอนุมัติจากคุณก่อนส่งใบเสนอราคาครับ/ค่ะ' },
+          { id: '12-5', category: 'รายงานความคืบหน้า', en: 'The project is currently in progress and on track.', spell: 'I-N P-R-O-G-R-E-S-S / O-N T-R-A-C-K', read: 'เดอะ โพร-เจกท์ อิส เคอร์-เร้นท์-ลี่ อิน โพร-เกรส แอนด์ ออน แทร็ค', meaning: 'ขณะนี้โครงการกำลังดำเนินการอยู่และเป็นไปตามแผนครับ/ค่ะ' },
+          { id: '12-6', category: 'รายงานความคืบหน้า', en: 'I have completed the monthly sales report.', spell: 'C-O-M-P-L-E-T-E-D T-H-E R-E-P-O-R-T', read: 'ไอ แฮฟ คอม-พลี-เท็ด เดอะ มันธ์-ลี่ เซลส์ รี-พอร์ท', meaning: 'ฉันทำรายงานยอดขายประจำเดือนเสร็จเรียบร้อยแล้วครับ/ค่ะ' },
+          { id: '12-7', category: 'รายงานความคืบหน้า', en: 'We are waiting for confirmation from the client.', spell: 'W-A-I-T-I-N-G F-O-R C-O-N-F-I-R-M-A-T-I-O-N', read: 'วี อาร์ เวท-ทิง ฟอร์ คอน-เฟอร์-เม-ชั่น ฟรอม เดอะ ไคล-เอ้นท์', meaning: 'เรากำลังรอการยืนยันจากทางลูกค้าอยู่ครับ/ค่ะ' },
+          { id: '12-8', category: 'การปิดประชุม', en: 'Thank you everyone for your time and cooperation.', spell: 'C-O-O-P-E-R-A-T-I-O-N', read: 'แต๊ง-คิว เอฟ-เวอ-รี่-วัน ฟอร์ ยัวร์ ไทม์ แอนด์ โค-ออพ-เพอ-เร-ชั่น', meaning: 'ขอบคุณทุกท่านสำหรับเวลาและความร่วมมือครับ/ค่ะ' },
+        ],
+        quiz: [
+          {
+            question: 'เมื่อหัวหน้าถามความคืบหน้างาน และงานเดินหน้าไปตามกำหนดเวลาพอดี ควรตอบว่าอย่างไร?',
+            options: [
+              'The project is in progress and on track.',
+              'Could we reschedule the meeting?',
+              'I don\'t understand.',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! "On track" เป็นสำนวนธุรกิจยอดนิยม แปลว่า เป็นไปตามแผนหรือกำหนดการที่วางไว้ครับ',
+          },
+          {
+            question: 'คำว่า "Approval" ในประโยค "I need your approval." แปลว่าอะไร?',
+            options: ['การอนุมัติ', 'การยกเลิก', 'การเดินทาง'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! Approval (แอพ-พรูฟ-วัล) แปลว่า การอนุมัติ ครับ',
+          },
+        ],
+      },
+      {
+        id: 13,
+        volume: 3,
+        volumeTitle: 'เล่มที่ 3: ภาษาอังกฤษในการทำงาน การติดต่อประสานงาน และสถานการณ์จริง',
+        title: 'บทที่ 13: การเขียนอีเมลและข้อความแชทสั้นๆ ในที่ทำงาน (Templates พร้อมคำอธิบายโครงสร้าง)',
+        subtitle: 'โครงสร้างอีเมลมาตรฐาน 4 ส่วน (หัวข้อเรื่อง, คำขึ้นต้น, เนื้อหาใจความ, คำลงท้าย) พร้อมเทมเพลตคัดลอกไปใช้งานได้ทันที',
+        guidance: 'การเขียนอีเมลธุรกิจที่ดีควร "สั้น กระชับ ชัดเจน" บอกวัตถุประสงค์ตั้งแต่บรรทัดแรก และระบุสิ่งที่ต้องการให้ผู้รับดำเนินการต่อครับ',
+        type: 'email',
+        emailStructure: [
+          {
+            part: '1. หัวข้ออีเมล (Subject Line)',
+            rule: 'เขียนให้ชัดเจนว่าเกี่ยวกับเรื่องอะไร เช่น Meeting Confirmation (ยืนยันการประชุม) หรือ Invoice #1024',
+            example: 'Subject: Quotation for Office Equipment – Siam Tech',
+          },
+          {
+            part: '2. คำขึ้นต้น (Salutation)',
+            rule: 'ใช้ Dear ตามด้วยชื่อหรือนามสกุล (เช่น Dear Khun Nida, / Dear Mr. Smith,) หรือ Hi Team, สำหรับทีมงานภายใน',
+            example: 'Dear Khun Nida,',
+          },
+          {
+            part: '3. เนื้อหาหลัก (Body & Call to Action)',
+            rule: 'เกริ่นนำสั้นๆ + แจ้งรายละเอียดสำคัญ + บอกสิ่งที่ต้องการให้ทำต่อ (เช่น กรุณาตรวจสอบไฟล์แนบ)',
+            example: 'Please find the attached quotation for your review. Please let me know if you have any questions.',
+          },
+          {
+            part: '4. คำลงท้ายและลายเซ็น (Sign-off)',
+            rule: 'ใช้ Best regards, (ขอแสดงความนับถือ) หรือ Thank you, ตามด้วยชื่อ แผนก และเบอร์ติดต่อของคุณ',
+            example: 'Best regards, Somchai (Sales Executive)',
+          },
+        ],
+        items: [
+          {
+            id: '13-1',
+            category: 'เทมเพลต 1: ส่งเอกสาร / ไฟล์แนบทางอีเมล',
+            en: 'Dear Mr. John, Please find the attached invoice for your review. Please let me know once you have received it. Best regards, Nida',
+            spell: 'P-L-E-A-S-E F-I-N-D T-H-E A-T-T-A-C-H-E-D I-N-V-O-I-C-E',
+            read: 'เดียร์ มิส-เตอร์ จอห์น พลีส ไฟน์ ดิ แอท-แทชท์ อิน-วอยซ์ ฟอร์ ยัวร์ รี-วิว พลีส เล็ท มี โนว์ วันซ์ ยู แฮฟ รี-ซีฟด์ อิท เบสท์ รี-การ์ดส์ นิดา',
+            meaning: 'เรียนคุณจอห์น กรุณาดูใบแจ้งหนี้ที่แนบมานี้เพื่อตรวจสอบ หากได้รับเรียบร้อยแล้วรบกวนแจ้งให้ทราบด้วยครับ/ค่ะ ขอแสดงความนับถือ นิดา',
+          },
+          {
+            id: '13-2',
+            category: 'เทมเพลต 2: ยืนยันนัดหมายประชุม',
+            en: 'Dear Khun Sarah, I am writing to confirm our meeting on Monday, October 12 at 10:00 AM via Zoom. Looking forward to speaking with you. Best regards, Somchai',
+            spell: 'I A-M W-R-I-T-I-N-G T-O C-O-N-F-I-R-M O-U-R M-E-E-T-I-N-G',
+            read: 'เดียร์ คุณซาร่า ไอ แอม ไร-ทิง ทู คอน-เฟิร์ม เอา-เออร์ มีท-ทิง ออน มัน-เดย์ แอท เท็น เอเอ็ม เวีย ซูม ลุค-กิง ฟอร์-เวิร์ด ทู สปีค-กิง วิธ ยู เบสท์ รี-การ์ดส์ สมชาย',
+            meaning: 'เรียนคุณซาร่า ผมเขียนมาเพื่อยืนยันการประชุมของเราในวันจันทร์ที่ 12 ตุลาคม เวลา 10:00 น. ผ่านทาง Zoom แล้วพบกันครับ ขอแสดงความนับถือ สมชาย',
+          },
+          {
+            id: '13-3',
+            category: 'เทมเพลต 3: ติดตามงาน (Follow-up Email)',
+            en: 'Hi David, Just following up on the quotation sent earlier this week. Could you please share an update when convenient? Thank you, Chai',
+            spell: 'J-U-S-T F-O-L-L-O-W-I-N-G U-P O-N',
+            read: 'ไฮ เดวิด จัสท์ ฟอล-โลว์-อิง อัพ ออน เดอะ โคว-เท-ชั่น เซ็นท์ เออร์-ลิ-เออร์ ดิส วีค คูด ยู พลีส แชร์ แอน อัพ-เดท เว็น คอน-วี-เนียนท์ แต๊ง-คิว ชัย',
+            meaning: 'สวัสดีเดวิด ขอติดตามผลเรื่องใบเสนอราคาที่ส่งไปเมื่อต้นสัปดาห์ รบกวนช่วยอัปเดตความคืบหน้าเมื่อคุณสะดวกนะครับ ขอบคุณครับ ชัย',
+          },
+          {
+            id: '13-4',
+            category: 'เทมเพลต 4: ข้อความแชทสั้นๆ ในที่ทำงาน (Teams / Slack / Line)',
+            en: 'Hi Team, I have uploaded the updated file to the shared folder. Please take a look when you have a moment. Thanks!',
+            spell: 'U-P-L-O-A-D-E-D T-H-E U-P-D-A-T-E-D F-I-L-E',
+            read: 'ไฮ ทีม ไอ แฮฟ อัพ-โหลด-เด็ด ดิ อัพ-เด-เท็ด ไฟล์ ทู เดอะ แชร์ด โฟล-เดอร์ พลีส เทค อะ ลุค เว็น ยู แฮฟ อะ โม-เม้นท์ แต๊งส์',
+            meaning: 'สวัสดีทีมงาน ฉันอัปโหลดไฟล์ฉบับอัปเดตลงในโฟลเดอร์ส่วนกลางแล้ว รบกวนช่วยดูเมื่อมีเวลาสักครู่นะครับ/คะ ขอบคุณครับ/ค่ะ',
+          },
+          {
+            id: '13-5',
+            category: 'เทมเพลต 5: แจ้งลาหรือเข้างานสายอย่างสุภาพ',
+            en: 'Good morning Khun Nida, I am not feeling well today and would like to take sick leave. I will check urgent messages by email. Best regards, Somchai',
+            spell: 'T-A-K-E S-I-C-K L-E-A-V-E',
+            read: 'กุด มอร์-นิง คุณนิดา ไอ แอม น็อท ฟีล-ลิง เวล ทู-เดย์ แอนด์ วูด ไลค์ ทู เทค ซิค ลีฟ ไอ วิล เช็ค เออร์-เจ้นท์ เมส-เสจ-เจส บาย อีเมล เบสท์ รี-การ์ดส์ สมชาย',
+            meaning: 'สวัสดีตอนเช้าคุณนิดา วันนี้ผมรู้สึกไม่สบายจึงขออนุญาตลาป่วย 1 วัน โดยจะคอยเช็กข้อความด่วนทางอีเมลครับ ขอแสดงความนับถือ สมชาย',
+          },
+        ],
+        quiz: [
+          {
+            question: 'วลีมาตรฐานในอีเมลธุรกิจที่แปลว่า "กรุณาดูไฟล์ที่แนบมานี้" คือข้อใด?',
+            options: [
+              'Please find the attached file.',
+              'Please have a seat.',
+              'How much does this cost?',
+            ],
+            correctIndex: 0,
+            explanation: 'ถูกต้องครับ! "Please find the attached..." เป็นประโยคมาตรฐานระดับสากลที่ใช้เวลาแนบไฟล์ส่งทางอีเมลครับ',
+          },
+          {
+            question: 'คำลงท้ายอีเมลที่สุภาพและใช้ได้กับทุกสถานการณ์ทางธุรกิจคือคำใด?',
+            options: ['Best regards, (ขอแสดงความนับถือ)', 'See ya!', 'Good night!'],
+            correctIndex: 0,
+            explanation: 'ยอดเยี่ยมครับ! "Best regards," (เบสท์ รี-การ์ดส์) เป็นคำลงท้ายอีเมลธุรกิจที่สุภาพและเป็นมืออาชีพที่สุดครับ',
+          },
+        ],
+      },
+    ];
+
+    /**
+     * =========================================================================
+     * 2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEYS = {
+      COMPLETED: 'z2h_english_completed_lessons_v2',
+      NOTEBOOK: 'z2h_english_personal_notebook_v2',
+      ACTIVE_LESSON: 'z2h_english_active_lesson_v2',
+    };
+
+    const state = {
+      activeLessonId: 1,
+      volumeFilter: 'all',
+      viewMode: 'study', // 'study' | 'flashcards'
+      speechRate: 1.0,
+      completedLessons: new Set(),
+      notebookEntries: [],
+      quizSelections: {}, // { [lessonId]: { [qIndex]: optIndex } }
+      flashcardIndex: 0,
+      flashcardFlipped: false,
+      isPlayingDialogue: false,
+      activeSpeakingBtnId: null,
+      activeDialogueItemId: null,
+    };
+
+    function loadSavedData() {
+      try {
+        const rawCompleted = localStorage.getItem(STORAGE_KEYS.COMPLETED);
+        if (rawCompleted) {
+          const arr = JSON.parse(rawCompleted);
+          if (Array.isArray(arr)) state.completedLessons = new Set(arr.map(Number));
+        }
+      } catch (e) {
+        console.warn('Unable to load completed progress:', e);
+      }
+
+      try {
+        const rawNotebook = localStorage.getItem(STORAGE_KEYS.NOTEBOOK);
+        if (rawNotebook) {
+          const arr = JSON.parse(rawNotebook);
+          if (Array.isArray(arr)) state.notebookEntries = arr;
+        }
+      } catch (e) {
+        console.warn('Unable to load notebook entries:', e);
+      }
+
+      try {
+        const rawActive = localStorage.getItem(STORAGE_KEYS.ACTIVE_LESSON);
+        if (rawActive) {
+          const num = Number(rawActive);
+          if (CURRICULUM_DATA.some((l) => l.id === num)) state.activeLessonId = num;
+        }
+      } catch (e) {
+        console.warn('Unable to load active lesson:', e);
+      }
+    }
+
+    function persistCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify(Array.from(state.completedLessons)));
+      } catch (e) {}
+    }
+
+    function persistNotebook() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.NOTEBOOK, JSON.stringify(state.notebookEntries));
+      } catch (e) {}
+    }
+
+    function persistActiveLesson() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_LESSON, String(state.activeLessonId));
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 3. DUAL-LANGUAGE TTS AUDIO ENGINE (WEB SPEECH API)
+     * =========================================================================
+     */
+    let systemVoices = [];
+
+    function loadSystemVoices() {
+      if ('speechSynthesis' in window) {
+        systemVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+
+    function findBestVoice(langTag) {
+      if (!systemVoices.length && 'speechSynthesis' in window) {
+        systemVoices = window.speechSynthesis.getVoices() || [];
+      }
+      const lowerTag = langTag.toLowerCase().replace('_', '-');
+      const shortLang = lowerTag.split('-')[0];
+
+      // 1. Exact locale match (e.g. en-US, th-TH)
+      const exact = systemVoices.filter(
+        (v) => v.lang && v.lang.toLowerCase().replace('_', '-') === lowerTag
+      );
+      if (exact.length) {
+        return exact.find((v) => v.localService) || exact[0];
+      }
+
+      // 2. Prefix match (e.g. en-GB, th)
+      const partial = systemVoices.filter(
+        (v) => v.lang && v.lang.toLowerCase().startsWith(shortLang)
+      );
+      if (partial.length) {
+        return partial.find((v) => v.localService) || partial[0];
+      }
+      return null;
+    }
+
+    function showTtsBanner(msg) {
+      const banner = document.getElementById('ttsStatusBanner');
+      const msgEl = document.getElementById('ttsStatusMessage');
+      if (banner && msgEl) {
+        msgEl.textContent = msg;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function hideTtsBanner() {
+      const banner = document.getElementById('ttsStatusBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function clearVisualSpeechIndicators() {
+      state.activeSpeakingBtnId = null;
+      state.activeDialogueItemId = null;
+      document.querySelectorAll('.speaking-pulse').forEach((el) => el.classList.remove('speaking-pulse'));
+      document.querySelectorAll('.dialogue-line-active').forEach((el) => el.classList.remove('dialogue-line-active'));
+    }
+
+    function setVisualSpeechIndicators(btnId, cardItemId = null) {
+      clearVisualSpeechIndicators();
+      if (btnId) {
+        state.activeSpeakingBtnId = btnId;
+        const btn = document.getElementById(btnId);
+        if (btn) btn.classList.add('speaking-pulse');
+      }
+      if (cardItemId) {
+        state.activeDialogueItemId = cardItemId;
+        const card = document.getElementById(`item-card-${cardItemId}`);
+        if (card) {
+          card.classList.add('dialogue-line-active');
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function stopSpeech() {
+      state.isPlayingDialogue = false;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      clearVisualSpeechIndicators();
+      syncDialoguePlayButton();
+    }
+
+    function setSpeechRate(rate) {
+      state.speechRate = rate;
+      const normalBtn = document.getElementById('rateNormalBtn');
+      const slowBtn = document.getElementById('rateSlowBtn');
+      if (rate === 1.0) {
+        normalBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer';
+        slowBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      } else {
+        slowBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer';
+        normalBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      }
+    }
+
+    /**
+     * Speak text in English ('en-US') or Thai ('th-TH') with graceful fallback
+     */
+    function speakPhrase(text, lang = 'en-US', btnId = null, cardItemId = null, keepSequence = false) {
+      return new Promise((resolve) => {
+        if (!text || !String(text).trim()) {
+          resolve();
+          return;
+        }
+
+        if (!('speechSynthesis' in window)) {
+          showTtsBanner(
+            'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับระบบอ่านออกเสียงอัตโนมัติ (Web Speech API) คุณสามารถฝึกอ่านจากช่องคำอ่านเทียบเสียงไทยได้ทันทีครับ'
+          );
+          resolve();
+          return;
+        }
+
+        if (!keepSequence) {
+          state.isPlayingDialogue = false;
+          syncDialoguePlayButton();
+          try {
+            window.speechSynthesis.cancel();
+          } catch (e) {}
+        }
+
+        const matchedVoice = findBestVoice(lang);
+        if (!matchedVoice && systemVoices.length > 0) {
+          const isThai = lang.toLowerCase().startsWith('th');
+          showTtsBanner(
+            isThai
+              ? 'ไม่พบแพ็กเกจเสียงภาษาไทย (th-TH) ในอุปกรณ์นี้ ระบบจะใช้เสียงเริ่มต้นแทน แนะนำเปิดผ่าน Google Chrome หรือ Microsoft Edge เพื่อเสียงอ่านที่สมบูรณ์ครับ'
+              : 'ไม่พบแพ็กเกจเสียงภาษาอังกฤษ (en-US) ในอุปกรณ์นี้ ระบบจะใช้เสียงเริ่มต้นแทนครับ'
+          );
+        }
+
+        try {
+          const utterance = new SpeechSynthesisUtterance(String(text).trim());
+          utterance.lang = matchedVoice ? matchedVoice.lang : lang;
+          if (matchedVoice) utterance.voice = matchedVoice;
+          utterance.rate = state.speechRate;
+          utterance.pitch = 1.0;
+
+          utterance.onstart = () => {
+            setVisualSpeechIndicators(btnId, cardItemId);
+          };
+
+          utterance.onend = () => {
+            if (state.activeSpeakingBtnId === btnId) {
+              clearVisualSpeechIndicators();
+            }
+            resolve();
+          };
+
+          utterance.onerror = (ev) => {
+            if (state.activeSpeakingBtnId === btnId) {
+              clearVisualSpeechIndicators();
+            }
+            if (ev && ev.error && ev.error !== 'interrupted' && ev.error !== 'canceled') {
+              showTtsBanner('ไม่สามารถเล่นเสียงได้ในขณะนี้ กรุณากดปุ่มฟังเสียงอีกครั้งครับ');
+            }
+            resolve();
+          };
+
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          clearVisualSpeechIndicators();
+          resolve();
+        }
+      });
+    }
+
+    /**
+     * Spell Out Loud: Spells letters one by one, then pronounces the full word/phrase
+     * Example: "A - P - P - L - E" -> "Apple"
+     */
+    async function spellOutLoud(spellText, fullEnglishText, btnId) {
+      stopSpeech();
+      const letters = formatSpellTokens(spellText || fullEnglishText);
+      if (!letters) {
+        await speakPhrase(fullEnglishText, 'en-US', btnId);
+        return;
+      }
+
+      state.isPlayingDialogue = true;
+      await speakPhrase(letters, 'en-US', btnId, null, true);
+      if (state.isPlayingDialogue && fullEnglishText) {
+        await new Promise((r) => setTimeout(r, 280));
+        await speakPhrase(fullEnglishText, 'en-US', btnId, null, true);
+      }
+      state.isPlayingDialogue = false;
+      clearVisualSpeechIndicators();
+    }
+
+    /**
+     * Play Full Dialogue: Plays all lines in sequence and highlights the active line in real-time
+     */
+    async function playFullDialogue(lessonId) {
+      const lesson = CURRICULUM_DATA.find((l) => l.id === Number(lessonId));
+      if (!lesson || !lesson.items.length) return;
+
+      if (state.isPlayingDialogue) {
+        stopSpeech();
+        return;
+      }
+
+      stopSpeech();
+      state.isPlayingDialogue = true;
+      syncDialoguePlayButton();
+
+      for (const item of lesson.items) {
+        if (!state.isPlayingDialogue) break;
+        const btnId = `btn-en-${item.id}`;
+        await speakPhrase(item.en, 'en-US', btnId, item.id, true);
+        if (!state.isPlayingDialogue) break;
+        await new Promise((r) => setTimeout(r, 380));
+      }
+
+      state.isPlayingDialogue = false;
+      clearVisualSpeechIndicators();
+      syncDialoguePlayButton();
+    }
+
+    function syncDialoguePlayButton() {
+      const btn = document.getElementById('playFullDialogueBtn');
+      if (!btn) return;
+      if (state.isPlayingDialogue) {
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg>
+          <span>กำลังเล่นบทสนทนา... (กดเพื่อหยุด)</span>
+        `;
+        btn.className =
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer speaking-pulse';
+      } else {
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 4.84A1 1 0 018 5.68v8.64a1 1 0 01-1.7.84L2.5 11.4a1 1 0 010-1.68l3.8-4.88zM13 5a1 1 0 011 1v8a1 1 0 11-2 0V6a1 1 0 011-1zm4 2a1 1 0 011 1v4a1 1 0 11-2 0V8a1 1 0 011-1z"/></svg>
+          <span>ฟังทั้งบทสนทนา (Play Full Dialogue)</span>
+        `;
+        btn.className =
+          'inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer';
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. PROGRESS TRACKING & NAVIGATION RENDERING
+     * =========================================================================
+     */
+    function updateAllProgressMeters() {
+      const totalLessons = CURRICULUM_DATA.length;
+      const doneTotal = state.completedLessons.size;
+      const pctTotal = Math.round((doneTotal / totalLessons) * 100);
+
+      // Header badge
+      const headerBadge = document.getElementById('headerOverallProgressBadge');
+      if (headerBadge) {
+        headerBadge.textContent = `สำเร็จ ${pctTotal}% (${doneTotal}/${totalLessons} บท)`;
+      }
+
+      // Hero card overall meter
+      const heroPct = document.getElementById('heroPercentText');
+      const heroCnt = document.getElementById('heroCountText');
+      const heroBar = document.getElementById('heroOverallBar');
+      if (heroPct) heroPct.textContent = `${pctTotal}%`;
+      if (heroCnt) heroCnt.textContent = `${doneTotal} จาก ${totalLessons} บท`;
+      if (heroBar) heroBar.style.width = `${pctTotal}%`;
+
+      // Per-Volume Progress (Vol 1: 4 lessons, Vol 2: 5 lessons, Vol 3: 4 lessons)
+      [1, 2, 3].forEach((vol) => {
+        const volLessons = CURRICULUM_DATA.filter((l) => l.volume === vol);
+        const volDone = volLessons.filter((l) => state.completedLessons.has(l.id)).length;
+        const volPct = Math.round((volDone / volLessons.length) * 100);
+
+        const labelEl = document.getElementById(`vol${vol}ProgressLabel`);
+        const barEl = document.getElementById(`vol${vol}ProgressBar`);
+        if (labelEl) labelEl.textContent = `${volDone}/${volLessons.length} (${volPct}%)`;
+        if (barEl) barEl.style.width = `${volPct}%`;
+      });
+    }
+
+    function selectVolumeFilter(vol) {
+      state.volumeFilter = vol;
+
+      document.querySelectorAll('.vol-filter-btn').forEach((btn) => {
+        const isMatch = String(btn.getAttribute('data-vol')) === String(vol);
+        btn.className = isMatch
+          ? 'vol-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer'
+          : 'vol-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+      });
+
+      const visibleLessons =
+        vol === 'all' ? CURRICULUM_DATA : CURRICULUM_DATA.filter((l) => l.volume === Number(vol));
+      if (visibleLessons.length && !visibleLessons.some((l) => l.id === state.activeLessonId)) {
+        state.activeLessonId = visibleLessons[0].id;
+        state.flashcardIndex = 0;
+        state.flashcardFlipped = false;
+        persistActiveLesson();
+      }
+
+      renderLessonSelectorGrid();
+      renderActiveLessonWorkspace();
+    }
+
+    function selectLesson(lessonId) {
+      stopSpeech();
+      state.activeLessonId = Number(lessonId);
+      state.flashcardIndex = 0;
+      state.flashcardFlipped = false;
+      persistActiveLesson();
+
+      const lesson = CURRICULUM_DATA.find((l) => l.id === state.activeLessonId);
+      if (lesson && state.volumeFilter !== 'all' && Number(state.volumeFilter) !== lesson.volume) {
+        selectVolumeFilter('all');
+        return;
+      }
+
+      renderLessonSelectorGrid();
+      renderActiveLessonWorkspace();
+    }
+
+    function stepLesson(delta) {
+      const idx = CURRICULUM_DATA.findIndex((l) => l.id === state.activeLessonId);
+      const target = idx + delta;
+      if (target >= 0 && target < CURRICULUM_DATA.length) {
+        selectLesson(CURRICULUM_DATA[target].id);
+        scrollToElement('lessonWorkspaceSection');
+      }
+    }
+
+    function toggleLessonCompletion(lessonId) {
+      const id = Number(lessonId);
+      if (state.completedLessons.has(id)) {
+        state.completedLessons.delete(id);
+      } else {
+        state.completedLessons.add(id);
+      }
+      persistCompleted();
+      updateAllProgressMeters();
+      renderLessonSelectorGrid();
+      renderActiveLessonWorkspace();
+    }
+
+    function renderLessonSelectorGrid() {
+      const grid = document.getElementById('lessonSelectorGrid');
+      const lessons =
+        state.volumeFilter === 'all'
+          ? CURRICULUM_DATA
+          : CURRICULUM_DATA.filter((l) => l.volume === Number(state.volumeFilter));
+
+      grid.innerHTML = lessons
+        .map((lesson) => {
+          const isActive = lesson.id === state.activeLessonId;
+          const isDone = state.completedLessons.has(lesson.id);
+
+          let cardClass =
+            'shrink-0 lg:shrink min-w-[130px] lg:min-w-0 p-3 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-1 ';
+          if (isActive) {
+            cardClass += 'bg-indigo-600 text-white border-indigo-600 shadow-sm';
+          } else if (isDone) {
+            cardClass += 'bg-emerald-50/90 text-emerald-950 border-emerald-200 hover:bg-emerald-100/80';
+          } else {
+            cardClass += 'bg-slate-50 text-slate-700 border-slate-200/90 hover:bg-slate-100';
+          }
+
+          const shortTitle = lesson.title.replace(/^บทที่ \d+:\s*/, '');
+          return `
+            <button type="button" onclick="selectLesson(${lesson.id})" class="${cardClass}">
+              <div class="flex items-center justify-between gap-1 text-[11px] font-extrabold ${
+                isActive ? 'text-indigo-200' : isDone ? 'text-emerald-700' : 'text-slate-400'
+              }">
+                <span>บทที่ ${lesson.id}</span>
+                ${
+                  isDone
+                    ? `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full ${
+                        isActive ? 'bg-white text-indigo-600' : 'bg-emerald-600 text-white'
+                      } text-[10px]">✓</span>`
+                    : `<span class="text-[10px] font-bold">เล่ม ${lesson.volume}</span>`
+                }
+              </div>
+              <div class="text-xs font-extrabold line-clamp-2 leading-snug">
+                ${escapeHtml(shortTitle)}
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 5. ACTIVE LESSON WORKSPACE (STUDY MODE + FLASHCARDS + QUIZ)
+     * =========================================================================
+     */
+    function switchViewMode(mode) {
+      stopSpeech();
+      state.viewMode = mode;
+      state.flashcardFlipped = false;
+      renderActiveLessonWorkspace();
+    }
+
+    function renderActiveLessonWorkspace() {
+      const lesson = CURRICULUM_DATA.find((l) => l.id === state.activeLessonId) || CURRICULUM_DATA[0];
+      const isDone = state.completedLessons.has(lesson.id);
+
+      const volBadgeStyle =
+        lesson.volume === 1
+          ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+          : lesson.volume === 2
+          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          : 'bg-rosegold-50 text-rosegold-700 border-rosegold-200';
+
+      // 1. Render Lesson Header Card
+      const headerEl = document.getElementById('activeLessonHeaderCard');
+      headerEl.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+          <div class="space-y-2 max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${volBadgeStyle}">
+                ${escapeHtml(lesson.volumeTitle)}
+              </span>
+              ${
+                isDone
+                  ? '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">✓ เรียนจบบทนี้แล้ว</span>'
+                  : '<span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">กำลังศึกษา</span>'
+              }
+            </div>
+            <h2 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-slate-900 tracking-tight leading-snug">
+              ${escapeHtml(lesson.title)}
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600">
+              ${escapeHtml(lesson.subtitle)}
+            </p>
+          </div>
+
+          <!-- Lesson Action Controls -->
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0 no-print">
+            <!-- Study Mode vs Interactive Flashcard Mode Switcher -->
+            <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200">
+              <button
+                type="button"
+                onclick="switchViewMode('study')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  state.viewMode === 'study'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }"
+              >
+                โหมดเนื้อหาบทเรียน
+              </button>
+              <button
+                type="button"
+                onclick="switchViewMode('flashcards')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+                  state.viewMode === 'flashcards'
+                    ? 'bg-white text-indigo-700 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }"
+              >
+                โหมดบัตรคำศัพท์ (Flashcards)
+              </button>
+            </div>
+
+            <!-- Mark Lesson Complete Button -->
+            <button
+              type="button"
+              onclick="toggleLessonCompletion(${lesson.id})"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-extrabold border transition cursor-pointer ${
+                isDone
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs hover:bg-emerald-700'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+              }"
+            >
+              <span>${isDone ? '✓ เรียนจบบทนี้แล้ว' : 'ติ๊กเรียนจบบทนี้แล้ว'}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial Learning Tip -->
+        <div class="mt-5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-indigo-950">
+            <strong class="font-extrabold text-indigo-700">คำแนะนำสำหรับผู้เรียนวัยผู้ใหญ่:</strong>
+            ${escapeHtml(lesson.guidance)}
+          </div>
+          ${
+            lesson.type === 'dialogue'
+              ? `<button
+                  type="button"
+                  id="playFullDialogueBtn"
+                  onclick="playFullDialogue(${lesson.id})"
+                  class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer no-print"
+                >
+                  <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 4.84A1 1 0 018 5.68v8.64a1 1 0 01-1.7.84L2.5 11.4a1 1 0 010-1.68l3.8-4.88zM13 5a1 1 0 011 1v8a1 1 0 11-2 0V6a1 1 0 011-1zm4 2a1 1 0 011 1v4a1 1 0 11-2 0V8a1 1 0 011-1z"/></svg>
+                  <span>ฟังทั้งบทสนทนา (Play Full Dialogue)</span>
+                </button>`
+              : ''
+          }
+        </div>
+      `;
+
+      // 2. Toggle between Study Mode and Flashcards Mode
+      const studyContainer = document.getElementById('studyModeContainer');
+      const flashcardContainer = document.getElementById('flashcardsModeContainer');
+
+      if (state.viewMode === 'flashcards') {
+        studyContainer.classList.add('hidden');
+        flashcardContainer.classList.remove('hidden');
+        renderFlashcardsWorkspace(lesson);
+      } else {
+        flashcardContainer.classList.add('hidden');
+        studyContainer.classList.remove('hidden');
+        renderStudyContent(lesson);
+      }
+
+      // 3. Render Quiz Section
+      renderLessonQuizSection(lesson);
+
+      // 4. Sync Bottom Navigation Buttons
+      const idx = CURRICULUM_DATA.findIndex((l) => l.id === lesson.id);
+      document.getElementById('prevLessonNavBtn').disabled = idx <= 0;
+      document.getElementById('nextLessonNavBtn').disabled = idx >= CURRICULUM_DATA.length - 1;
+    }
+
+    /**
+     * Render Standard Study Mode Content (Reference Tables, Email Structure, Categorized Cards)
+     */
+    function renderStudyContent(lesson) {
+      const container = document.getElementById('studyModeContainer');
+      let htmlParts = [];
+
+      // Reference Table (for Lessons 2, 5, 8)
+      if (lesson.referenceTable) {
+        const tbl = lesson.referenceTable;
+        htmlParts.push(`
+          <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-3 print-avoid-break">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(tbl.title)}</h3>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-900 text-white">
+                    ${tbl.headers.map((h) => `<th class="py-3 px-4 font-bold">${escapeHtml(h)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${tbl.rows
+                    .map(
+                      (row, rIdx) => `
+                      <tr class="${rIdx % 2 === 1 ? 'bg-slate-50/80' : 'bg-white'}">
+                        ${row
+                          .map(
+                            (cell, cIdx) =>
+                              `<td class="py-2.5 px-4 ${
+                                cIdx === 0 ? 'font-bold text-indigo-900' : 'text-slate-700'
+                              }">${escapeHtml(cell)}</td>`
+                          )
+                          .join('')}
+                      </tr>`
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `);
+      }
+
+      // Email Structure Guide (for Lesson 13)
+      if (lesson.emailStructure) {
+        htmlParts.push(`
+          <div class="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-4 print-avoid-break">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-rosegold-600">Email Structure Blueprint</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">โครงสร้างการเขียนอีเมลธุรกิจมาตรฐาน 4 ส่วน</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${lesson.emailStructure
+                .map(
+                  (partObj) => `
+                  <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                    <div class="text-sm font-extrabold text-indigo-800">${escapeHtml(partObj.part)}</div>
+                    <p class="text-xs text-slate-600">${escapeHtml(partObj.rule)}</p>
+                    <div class="text-xs font-mono font-semibold text-slate-800 bg-white px-3 py-2 rounded-xl border border-slate-200">
+                      ${escapeHtml(partObj.example)}
+                    </div>
+                  </div>`
+                )
+                .join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      // Group items by category if categories exist
+      let lastCategory = null;
+      lesson.items.forEach((item, idx) => {
+        if (item.category && item.category !== lastCategory) {
+          lastCategory = item.category;
+          htmlParts.push(`
+            <div class="pt-2 pb-1 flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-indigo-600"></span>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-800">${escapeHtml(item.category)}</h4>
+            </div>
+          `);
+        }
+        htmlParts.push(buildItemCardHtml(item, idx + 1, lesson.type === 'dialogue'));
+      });
+
+      container.innerHTML = htmlParts.join('');
+    }
+
+    /**
+     * Builds an Editorial Card for a Vocabulary / Phrase / Dialogue / Email item
+     */
+    function buildItemCardHtml(item, number, isDialogue = false) {
+      const enBtnId = `btn-en-${item.id}`;
+      const spellBtnId = `btn-spell-${item.id}`;
+      const thBtnId = `btn-th-${item.id}`;
+
+      // For Lesson 1 (letters), speak the letter + example word when clicking Listen English
+      const englishSpeechTarget = item.exampleEn ? `${item.en.split(' ')[0]}. ${item.exampleEn}` : item.en;
+      const thaiSpeechTarget = `${item.read.replace(/\|/g, ' ')} ${item.meaning}`;
+
+      return `
+        <article
+          id="item-card-${item.id}"
+          class="bg-white rounded-2xl border border-slate-200/90 hover:border-indigo-300 shadow-xs p-4 sm:p-5 transition-all duration-200 print-avoid-break"
+        >
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Left Column: Number / Speaker + English Text + Spelling -->
+            <div class="space-y-2 flex-1">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold shrink-0">
+                  ${number}
+                </span>
+                ${
+                  isDialogue && item.speaker
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800">
+                        ${escapeHtml(item.speaker)}
+                      </span>`
+                    : ''
+                }
+                <span class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                  ${escapeHtml(item.en)}
+                </span>
+              </div>
+
+              <!-- Spelling + Spell Out Loud Button -->
+              <div class="flex flex-wrap items-center gap-2 sm:pl-8 text-xs">
+                <span class="font-bold text-slate-500">คำสะกด:</span>
+                <code class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-mono font-bold tracking-wide">
+                  ${escapeHtml(item.spell)}
+                </code>
+                <button
+                  type="button"
+                  id="${spellBtnId}"
+                  onclick="spellOutLoud('${escapeJs(item.spell)}', '${escapeJs(englishSpeechTarget)}', '${spellBtnId}')"
+                  class="no-print inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 transition cursor-pointer"
+                  title="สะกดทีละตัวอักษรแล้วอ่านออกเสียงคำเต็ม"
+                >
+                  <span>สะกดคำ (Spell Out Loud)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Middle Column: Thai Phonetic Reading & Thai Meaning -->
+            <div class="flex-1 lg:border-l lg:border-slate-100 lg:pl-5 space-y-1.5">
+              <div>
+                <span class="text-xs font-extrabold text-indigo-600">คำอ่านไทย:</span>
+                <span class="text-sm sm:text-base font-bold text-indigo-900 ml-1">
+                  ${escapeHtml(item.read)}
+                </span>
+              </div>
+              <div>
+                <span class="text-xs font-extrabold text-emerald-700">คำแปล:</span>
+                <span class="text-sm sm:text-base font-semibold text-slate-800 ml-1">
+                  ${escapeHtml(item.meaning)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Column: Dual-Language Audio Buttons -->
+            <div class="flex flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-end gap-2 shrink-0 no-print">
+              <button
+                type="button"
+                id="${enBtnId}"
+                onclick="speakPhrase('${escapeJs(englishSpeechTarget)}', 'en-US', '${enBtnId}', '${item.id}')"
+                class="flex-1 lg:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 5.343a1 1 0 011.414 0A6.972 6.972 0 0118 10a6.972 6.972 0 01-1.929 4.657 1 1 0 01-1.414-1.414A4.978 4.978 0 0016 10c0-1.38-.56-2.63-1.343-3.536a1 1 0 010-1.414z"/></svg>
+                <span>ฟังอังกฤษ</span>
+              </button>
+
+              <button
+                type="button"
+                id="${thBtnId}"
+                onclick="speakPhrase('${escapeJs(thaiSpeechTarget)}', 'th-TH', '${thBtnId}', '${item.id}')"
+                class="flex-1 lg:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 5.343a1 1 0 011.414 0A6.972 6.972 0 0118 10a6.972 6.972 0 01-1.929 4.657 1 1 0 01-1.414-1.414A4.978 4.978 0 0016 10c0-1.38-.56-2.63-1.343-3.536a1 1 0 010-1.414z"/></svg>
+                <span>ฟังไทย</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 6. INTERACTIVE FLASHCARDS MODE (บัตรคำศัพท์ประจำบทเรียน)
+     * =========================================================================
+     */
+    function renderFlashcardsWorkspace(lesson) {
+      const container = document.getElementById('flashcardsModeContainer');
+      const items = lesson.items;
+      if (!items.length) return;
+
+      if (state.flashcardIndex >= items.length) state.flashcardIndex = 0;
+      const current = items[state.flashcardIndex];
+      const englishSpeech = current.exampleEn ? `${current.en.split(' ')[0]}. ${current.exampleEn}` : current.en;
+      const thaiSpeech = `${current.read.replace(/\|/g, ' ')} ${current.meaning}`;
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Interactive Flashcards</span>
+            <h3 class="text-lg font-extrabold text-slate-900">โหมดบัตรคำศัพท์ทบทวนความจำ</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-50 text-indigo-700">
+            ใบที่ ${state.flashcardIndex + 1} จาก ${items.length}
+          </span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="max-w-2xl mx-auto flashcard-perspective">
+          <div
+            onclick="flipCurrentFlashcard()"
+            class="flashcard-inner cursor-pointer ${state.flashcardFlipped ? 'is-flipped' : ''}"
+          >
+            <!-- Front Side: English + Spelling -->
+            <div class="flashcard-face rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-6 sm:p-8 shadow-md flex flex-col items-center justify-between text-center">
+              <span class="text-xs font-bold uppercase tracking-widest text-indigo-200">
+                ด้านหน้า: ภาษาอังกฤษ (แตะที่การ์ดเพื่อพลิกดูคำแปล)
+              </span>
+              <div class="space-y-3 my-auto">
+                <div class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug">
+                  ${escapeHtml(current.en)}
+                </div>
+                <div class="inline-block px-3.5 py-1.5 rounded-xl bg-white/10 border border-white/15 font-mono text-xs sm:text-sm text-indigo-100">
+                  สะกด: ${escapeHtml(current.spell)}
+                </div>
+              </div>
+              <span class="text-xs text-indigo-200">คลิกหรือแตะเพื่อพลิกบัตรคำศัพท์ ↻</span>
+            </div>
+
+            <!-- Back Side: Thai Reading + Thai Meaning -->
+            <div class="flashcard-face flashcard-back rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-indigo-50 border-2 border-emerald-300 p-6 sm:p-8 shadow-md flex flex-col items-center justify-between text-center">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-700">
+                ด้านหลัง: คำอ่านเทียบเสียงไทยและคำแปล
+              </span>
+              <div class="space-y-3 my-auto">
+                <div class="text-sm font-bold text-slate-500">${escapeHtml(current.en)}</div>
+                <div class="text-xl sm:text-2xl font-extrabold text-indigo-900">
+                  คำอ่าน: ${escapeHtml(current.read)}
+                </div>
+                <div class="text-lg sm:text-xl font-bold text-emerald-800">
+                  คำแปล: ${escapeHtml(current.meaning)}
+                </div>
+              </div>
+              <span class="text-xs text-slate-500">คลิกหรือแตะเพื่อพลิกกลับด้านหน้า ↺</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Audio & Navigation Controls -->
+        <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="stepFlashcard(-1)"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            ← ใบก่อนหน้า
+          </button>
+
+          <button
+            type="button"
+            id="fc-btn-en"
+            onclick="speakPhrase('${escapeJs(englishSpeech)}', 'en-US', 'fc-btn-en')"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer"
+          >
+            ฟังอังกฤษ
+          </button>
+
+          <button
+            type="button"
+            id="fc-btn-spell"
+            onclick="spellOutLoud('${escapeJs(current.spell)}', '${escapeJs(englishSpeech)}', 'fc-btn-spell')"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-xs transition cursor-pointer"
+          >
+            สะกดคำ
+          </button>
+
+          <button
+            type="button"
+            id="fc-btn-th"
+            onclick="speakPhrase('${escapeJs(thaiSpeech)}', 'th-TH', 'fc-btn-th')"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition cursor-pointer"
+          >
+            ฟังไทย
+          </button>
+
+          <button
+            type="button"
+            onclick="stepFlashcard(1)"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            ใบถัดไป →
+          </button>
+        </div>
+      `;
+    }
+
+    function flipCurrentFlashcard() {
+      state.flashcardFlipped = !state.flashcardFlipped;
+      const lesson = CURRICULUM_DATA.find((l) => l.id === state.activeLessonId);
+      if (lesson) renderFlashcardsWorkspace(lesson);
+    }
+
+    function stepFlashcard(delta) {
+      stopSpeech();
+      const lesson = CURRICULUM_DATA.find((l) => l.id === state.activeLessonId);
+      if (!lesson) return;
+      const total = lesson.items.length;
+      state.flashcardIndex = (state.flashcardIndex + delta + total) % total;
+      state.flashcardFlipped = false;
+      renderFlashcardsWorkspace(lesson);
+    }
+
+    /**
+     * =========================================================================
+     * 7. INTERACTIVE QUIZ WITH SCORE SUMMARY & EXPLANATIONS
+     * =========================================================================
+     */
+    function renderLessonQuizSection(lesson) {
+      const container = document.getElementById('lessonQuizSection');
+      if (!lesson.quiz || !lesson.quiz.length) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+
+      const userAnsMap = state.quizSelections[lesson.id] || {};
+      const answeredCount = Object.keys(userAnsMap).length;
+      const totalQuestions = lesson.quiz.length;
+      let correctCount = 0;
+
+      lesson.quiz.forEach((q, qIdx) => {
+        if (userAnsMap[qIdx] === q.correctIndex) correctCount++;
+      });
+
+      const allAnswered = answeredCount === totalQuestions;
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Interactive Knowledge Check</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">แบบทดสอบวัดความเข้าใจประจำบทที่ ${lesson.id}</h3>
+          </div>
+          <div class="flex items-center gap-3">
+            ${
+              allAnswered
+                ? `<span class="px-3.5 py-1 rounded-full text-xs font-extrabold ${
+                    correctCount === totalQuestions
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : 'bg-amber-100 text-amber-900'
+                  }">
+                    คะแนนสรุป: ${correctCount} / ${totalQuestions} ข้อ
+                  </span>`
+                : `<span class="text-xs font-bold text-slate-500">ตอบแล้ว ${answeredCount} / ${totalQuestions} ข้อ</span>`
+            }
+            ${
+              answeredCount > 0
+                ? `<button
+                    type="button"
+                    onclick="resetLessonQuiz(${lesson.id})"
+                    class="text-xs font-bold text-slate-500 hover:text-slate-800 underline cursor-pointer"
+                  >
+                    ทำแบบทดสอบใหม่
+                  </button>`
+                : ''
+            }
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          ${lesson.quiz
+            .map((q, qIdx) => {
+              const picked = userAnsMap[qIdx];
+              const isAnswered = picked !== undefined;
+              const isRight = isAnswered && picked === q.correctIndex;
+
+              return `
+                <div class="space-y-3 p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/80">
+                  <p class="text-sm sm:text-base font-extrabold text-slate-900">
+                    ข้อที่ ${qIdx + 1}: ${escapeHtml(q.question)}
+                  </p>
+                  <div class="space-y-2">
+                    ${q.options
+                      .map((opt, optIdx) => {
+                        let btnStyle =
+                          'bg-white hover:bg-indigo-50/60 text-slate-800 border-slate-200';
+                        if (isAnswered) {
+                          if (optIdx === q.correctIndex) {
+                            btnStyle = 'bg-emerald-50 text-emerald-950 border-emerald-400 font-bold';
+                          } else if (optIdx === picked) {
+                            btnStyle = 'bg-rose-50 text-rose-900 border-rose-300';
+                          } else {
+                            btnStyle = 'bg-white text-slate-400 border-slate-200 opacity-70';
+                          }
+                        }
+
+                        return `
+                          <button
+                            type="button"
+                            onclick="submitQuizOption(${lesson.id}, ${qIdx}, ${optIdx})"
+                            class="w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition cursor-pointer flex items-center justify-between gap-2 ${btnStyle}"
+                          >
+                            <span>${escapeHtml(opt)}</span>
+                            ${
+                              isAnswered && optIdx === q.correctIndex
+                                ? '<span class="text-xs font-extrabold text-emerald-700 shrink-0">✓ ถูกต้อง</span>'
+                                : isAnswered && optIdx === picked
+                                ? '<span class="text-xs font-extrabold text-rose-700 shrink-0">✗ ยังไม่ตรง</span>'
+                                : ''
+                            }
+                          </button>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+
+                  ${
+                    isAnswered
+                      ? `<div class="p-3.5 rounded-xl text-xs sm:text-sm border ${
+                          isRight
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                            : 'bg-amber-50 border-amber-200 text-amber-950'
+                        }">
+                          <strong class="font-extrabold">${isRight ? 'เยี่ยมมากครับ!' : 'คำอธิบายเฉลย:'}</strong>
+                          ${escapeHtml(q.explanation)}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function submitQuizOption(lessonId, questionIndex, optionIndex) {
+      const lId = Number(lessonId);
+      if (!state.quizSelections[lId]) state.quizSelections[lId] = {};
+      state.quizSelections[lId][Number(questionIndex)] = Number(optionIndex);
+
+      const lesson = CURRICULUM_DATA.find((l) => l.id === lId);
+      if (lesson && lesson.quiz) {
+        const allCorrect = lesson.quiz.every((q, idx) => state.quizSelections[lId][idx] === q.correctIndex);
+        if (allCorrect) {
+          state.completedLessons.add(lId);
+          persistCompleted();
+          updateAllProgressMeters();
+          renderLessonSelectorGrid();
+        }
+      }
+
+      renderActiveLessonWorkspace();
+    }
+
+    function resetLessonQuiz(lessonId) {
+      delete state.quizSelections[Number(lessonId)];
+      renderActiveLessonWorkspace();
+    }
+
+    /**
+     * =========================================================================
+     * 8. INSTANT GLOBAL SEARCH ACROSS ALL 13 LESSONS
+     * =========================================================================
+     */
+    function handleGlobalSearch(rawQuery) {
+      const q = rawQuery.trim();
+      const clearBtn = document.getElementById('clearGlobalSearchBtn');
+      const section = document.getElementById('globalSearchSection');
+      const heading = document.getElementById('globalSearchHeading');
+      const grid = document.getElementById('globalSearchResultsGrid');
+
+      if (!q) {
+        clearBtn.classList.add('hidden');
+        section.classList.add('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      const qLower = q.toLowerCase();
+
+      const results = [];
+      for (const lesson of CURRICULUM_DATA) {
+        for (const item of lesson.items) {
+          const combined = `${item.en} ${item.spell} ${item.read} ${item.meaning} ${item.category || ''}`.toLowerCase();
+          if (combined.includes(qLower)) {
+            results.push({ lesson, item });
+          }
+        }
+      }
+
+      section.classList.remove('hidden');
+      heading.textContent = `พบ ${results.length} รายการสำหรับ "${q}"`;
+
+      if (!results.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-600">
+            ไม่พบคำศัพท์หรือประโยคที่ตรงกับ "${escapeHtml(q)}" คุณสามารถเพิ่มคำนี้ลงใน <strong>สมุดจดคำศัพท์ส่วนตัว</strong> ด้านล่างเพื่อเก็บไว้ฝึกฟังเสียงได้ครับ
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = results
+        .slice(0, 24)
+        .map(({ lesson, item }) => {
+          const enId = `gsearch-en-${item.id}`;
+          const thId = `gsearch-th-${item.id}`;
+          const englishSpeech = item.exampleEn ? `${item.en.split(' ')[0]}. ${item.exampleEn}` : item.en;
+          const thaiSpeech = `${item.read.replace(/\|/g, ' ')} ${item.meaning}`;
+
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold text-indigo-600">บทที่ ${lesson.id} (เล่ม ${lesson.volume})</span>
+                  <button
+                    type="button"
+                    onclick="selectLesson(${lesson.id}); clearGlobalSearch(); scrollToElement('lessonWorkspaceSection');"
+                    class="text-[11px] font-bold text-slate-600 hover:text-indigo-700 underline cursor-pointer"
+                  >
+                    เปิดบทเรียน →
+                  </button>
+                </div>
+                <div class="text-base font-extrabold text-slate-900">${escapeHtml(item.en)}</div>
+                <div class="text-xs font-mono text-slate-500">สะกด: ${escapeHtml(item.spell)}</div>
+                <div class="text-xs sm:text-sm font-bold text-indigo-800">คำอ่าน: ${escapeHtml(item.read)}</div>
+                <div class="text-xs sm:text-sm text-slate-700">คำแปล: ${escapeHtml(item.meaning)}</div>
+              </div>
+
+              <div class="flex gap-2">
+                <button
+                  type="button"
+                  id="${enId}"
+                  onclick="speakPhrase('${escapeJs(englishSpeech)}', 'en-US', '${enId}')"
+                  class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
+                >
+                  ฟังอังกฤษ
+                </button>
+                <button
+                  type="button"
+                  id="${thId}"
+                  onclick="speakPhrase('${escapeJs(thaiSpeech)}', 'th-TH', '${thId}')"
+                  class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                >
+                  ฟังไทย
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      if (input) input.value = '';
+      handleGlobalSearch('');
+    }
+
+    /**
+     * =========================================================================
+     * 9. PERSONAL VOCABULARY NOTEBOOK (ADD / EDIT / DELETE + TTS)
+     * =========================================================================
+     */
+    function handleSaveNotebookEntry(event) {
+      event.preventDefault();
+      const editIdInput = document.getElementById('editingEntryId');
+      const enInput = document.getElementById('nbEnInput');
+      const spellInput = document.getElementById('nbSpellInput');
+      const readInput = document.getElementById('nbReadInput');
+      const meaningInput = document.getElementById('nbMeaningInput');
+
+      const en = enInput.value.trim();
+      const read = readInput.value.trim();
+      const meaning = meaningInput.value.trim();
+      const spell =
+        spellInput.value.trim() ||
+        en
+          .split(/\s+/)
+          .map((w) => w.replace(/[^a-zA-Z0-9]/g, '').split('').join('-'))
+          .filter(Boolean)
+          .join(' ');
+
+      if (!en || !read || !meaning) return;
+
+      const existingId = editIdInput.value;
+      if (existingId) {
+        const idx = state.notebookEntries.findIndex((item) => item.id === existingId);
+        if (idx !== -1) {
+          state.notebookEntries[idx] = {
+            ...state.notebookEntries[idx],
+            en,
+            spell: spell.toUpperCase(),
+            read,
+            meaning,
+          };
+        }
+      } else {
+        state.notebookEntries.unshift({
+          id: `nb-${Date.now()}`,
+          en,
+          spell: spell.toUpperCase(),
+          read,
+          meaning,
+        });
+      }
+
+      persistNotebook();
+      cancelEditNotebookEntry();
+      renderNotebookSection();
+    }
+
+    function startEditNotebookEntry(entryId) {
+      const entry = state.notebookEntries.find((item) => item.id === entryId);
+      if (!entry) return;
+
+      document.getElementById('editingEntryId').value = entry.id;
+      document.getElementById('nbEnInput').value = entry.en;
+      document.getElementById('nbSpellInput').value = entry.spell;
+      document.getElementById('nbReadInput').value = entry.read;
+      document.getElementById('nbMeaningInput').value = entry.meaning;
+
+      document.getElementById('notebookFormTitle').textContent = '✎ กำลังแก้ไขคำศัพท์ในสมุดบันทึก';
+      document.getElementById('nbSubmitBtn').textContent = 'อัปเดต';
+      document.getElementById('cancelEditNotebookBtn').classList.remove('hidden');
+      document.getElementById('nbEnInput').focus();
+    }
+
+    function cancelEditNotebookEntry() {
+      document.getElementById('editingEntryId').value = '';
+      document.getElementById('nbEnInput').value = '';
+      document.getElementById('nbSpellInput').value = '';
+      document.getElementById('nbReadInput').value = '';
+      document.getElementById('nbMeaningInput').value = '';
+
+      document.getElementById('notebookFormTitle').textContent = '+ เพิ่มคำศัพท์หรือประโยคใหม่';
+      document.getElementById('nbSubmitBtn').textContent = 'บันทึก';
+      document.getElementById('cancelEditNotebookBtn').classList.add('hidden');
+    }
+
+    function deleteNotebookEntry(entryId) {
+      if (document.getElementById('editingEntryId').value === entryId) {
+        cancelEditNotebookEntry();
+      }
+      state.notebookEntries = state.notebookEntries.filter((item) => item.id !== entryId);
+      persistNotebook();
+      renderNotebookSection();
+    }
+
+    function renderNotebookSection() {
+      const grid = document.getElementById('notebookEntriesGrid');
+      const headerCount = document.getElementById('headerNotebookCount');
+      const badgeCount = document.getElementById('notebookBadgeCount');
+
+      const count = state.notebookEntries.length;
+      if (headerCount) headerCount.textContent = String(count);
+      if (badgeCount) badgeCount.textContent = `บันทึกไว้ ${count} รายการ`;
+
+      if (!count) {
+        grid.innerHTML = `
+          <div class="col-span-full p-6 rounded-2xl bg-rosegold-50/50 border border-dashed border-rosegold-300 text-center text-sm text-slate-600">
+            ยังไม่มีคำศัพท์ในสมุดบันทึกส่วนตัว ลองเพิ่มคำศัพท์หรือประโยคที่เจอในที่ทำงานด้านบน แล้วกดฟังเสียงอ่านได้ทันทีครับ
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = state.notebookEntries
+        .map((entry) => {
+          const enId = `nb-en-${entry.id}`;
+          const spellId = `nb-spell-${entry.id}`;
+          const thId = `nb-th-${entry.id}`;
+          const thaiSpeech = `${entry.read} แปลว่า ${entry.meaning}`;
+
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3 print-avoid-break">
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(entry.en)}</span>
+                  <div class="flex items-center gap-1 shrink-0 no-print">
+                    <button
+                      type="button"
+                      onclick="startEditNotebookEntry('${escapeJs(entry.id)}')"
+                      class="px-2 py-0.5 rounded-lg text-xs font-bold text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                    >
+                      แก้ไข
+                    </button>
+                    <button
+                      type="button"
+                      onclick="deleteNotebookEntry('${escapeJs(entry.id)}')"
+                      class="px-2 py-0.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    >
+                      ลบ
+                    </button>
+                  </div>
+                </div>
+                <div class="text-xs font-mono text-slate-500">สะกด: ${escapeHtml(entry.spell)}</div>
+                <div class="text-xs sm:text-sm font-bold text-indigo-800">คำอ่าน: ${escapeHtml(entry.read)}</div>
+                <div class="text-xs sm:text-sm text-slate-700">คำแปล: ${escapeHtml(entry.meaning)}</div>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 pt-1 no-print">
+                <button
+                  type="button"
+                  id="${enId}"
+                  onclick="speakPhrase('${escapeJs(entry.en)}', 'en-US', '${enId}')"
+                  class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
+                >
+                  ฟังอังกฤษ
+                </button>
+                <button
+                  type="button"
+                  id="${spellId}"
+                  onclick="spellOutLoud('${escapeJs(entry.spell)}', '${escapeJs(entry.en)}', '${spellId}')"
+                  class="py-1.5 px-2.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 cursor-pointer"
+                >
+                  สะกดคำ
+                </button>
+                <button
+                  type="button"
+                  id="${thId}"
+                  onclick="speakPhrase('${escapeJs(thaiSpeech)}', 'th-TH', '${thId}')"
+                  class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
+                >
+                  ฟังไทย
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * =========================================================================
+     * 10. HELPERS & INITIALIZATION
+     * =========================================================================
+     */
+    function formatSpellTokens(rawSpell) {
+      if (!rawSpell) return '';
+      const cleaned = String(rawSpell).replace(/[^a-zA-Z0-9\s-]/g, ' ');
+      const parts = cleaned.split(/[\s-]+/).filter(Boolean);
+      if (parts.length > 1) return parts.join(', ');
+      return cleaned.trim().split('').join(', ');
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(value) {
+      return String(value || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, ' ')
+        .replace(/\r/g, ' ');
+    }
+
+    function scrollToElement(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSavedData();
+      loadSystemVoices();
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          loadSystemVoices();
+        };
+      }
+
+      updateAllProgressMeters();
+      renderLessonSelectorGrid();
+      renderActiveLessonWorkspace();
+      renderNotebookSection();
     });
-  } else {
-    speakText(text,'en-US');
-  }
-}
-function speakTH(text){
-  // clean thai reading: remove " / " etc, keep first reading
-  let t = text.split('/')[0].trim();
-  // remove parentheses
-  t = t.replace(/\(.*?\)/g,'').trim();
-  speakText(t,'th-TH');
-}
-function speakSentence(text){ speakText(text,'en-US'); }
-function stopSpeak(){ try{window.speechSynthesis.cancel();}catch(e){} document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking')); }
-function speakAll(){
-  const b=books[curBook], l=b.lessons[curLesson];
-  window.speechSynthesis.cancel();
-  let idx=0;
-  function next(){
-    if(idx>=l.words.length){return}
-    const w=l.words[idx];
-    const el=document.getElementById('word-'+idx);
-    document.querySelectorAll('.word').forEach(e=>e.classList.remove('speaking'));
-    if(el) el.classList.add('speaking');
-    const u=new SpeechSynthesisUtterance(w[0].split('/')[0].trim());
-    u.lang='en-US'; u.rate=getRate(); u.onend=()=>{setTimeout(()=>{idx++;next()},300)};
-    window.speechSynthesis.speak(u);
-  }
-  next();
-}
-function esc(s){return s.replace(/'/g,"\\'").replace(/"/g,'&quot;')}
-const books=[
-{id:1,title:"เล่ม 1: ตัวอักษร A-Z",desc:"ชื่อตัวอักษร + เสียง + คำอ่านไทย + เสียงอ่าน",lessons:[
-{title:"A - H",note:"ชื่อตัวอักษร / เสียงโฟนิกส์ ต่างกัน เช่น A ชื่อว่า เอ แต่เสียงคือ แอะ",words:[
-["A a","เอ / เสียง แอะ","ตัวอักษร เอ","apple = แอ๊พ-เพิล • แอปเปิล","แอ + พ + เพิล"],
-["B b","บี / เสียง เบอะ","ตัวอักษร บี","ball = บอล • ลูกบอล","บ + ออ + ล = บอล"],
-["C c","ซี / เสียง เคอะ","ตัวอักษร ซี","cat = แคท • แมว","ค + แอะ + ท = แคท"],
-["D d","ดี / เสียง เดอะ","ตัวอักษร ดี","dog = ด็อก • หมา","ด + ออ + ก = ด็อก"],
-["E e","อี / เสียง เอะ","ตัวอักษร อี","egg = เอ็ก • ไข่","เอ + ก = เอ็ก"],
-["F f","เอฟ / เสียง เฟอะ","ตัวอักษร เอฟ","fish = ฟิช • ปลา","ฟ + อิ + ช = ฟิช"],
-["G g","จี / เสียง เกอะ","ตัวอักษร จี","goat = โกท • แพะ","ก + โอ + ท = โกท"],
-["H h","เอช / เสียง เฮอะ","ตัวอักษร เอช","hat = แฮท • หมวก","ห + แอะ + ท = แฮท"]
-]},
-{title:"I - P",note:"จำสระให้ได้ก่อน: เอ (A) อี (E) ไอ (I) โอ (O) ยู (U)",words:[
-["I i","ไอ / เสียง อิ","ตัวอักษร ไอ","igloo = อิ๊ก-กลู • บ้านน้ำแข็ง","อิ + ก + ลู"],
-["J j","เจ / เสียง เจอะ","ตัวอักษร เจ","juice = จู๊ซ • น้ำผลไม้","จ + อู + ซ = จู๊ซ"],
-["K k","เค / เสียง เคอะ","ตัวอักษร เค","kite = ไคท์ • ว่าว","ค + ไอ + ท์ = ไคท์"],
-["L l","แอล / เสียง เลอะ","ตัวอักษร แอล","lion = ไล-ออน • สิงโต","ไล + ออน"],
-["M m","เอ็ม / เสียง เมอะ","ตัวอักษร เอ็ม","moon = มูน • พระจันทร์","ม + อู + น = มูน"],
-["N n","เอ็น / เสียง เนอะ","ตัวอักษร เอ็น","nose = โนส • จมูก","น + โอ + ส = โนส"],
-["O o","โอ / เสียง ออ","ตัวอักษร โอ","orange = ออ-เร้นจ์ • ส้ม","ออ + เร้นจ์"],
-["P p","พี / เสียง เพอะ","ตัวอักษร พี","pig = พิก • หมู","พ + อิ + ก = พิก"]
-]},
-{title:"Q - Z",note:"Q ต้องคู่กับ u เสมอ อ่านว่า คว",words:[
-["Q q","คิว / เสียง ควอะ","ตัวอักษร คิว","queen = ควีน • ราชินี","คว + อี + น = ควีน"],
-["R r","อาร์ / เสียง เรอะ","ตัวอักษร อาร์","rabbit = แร๊บ-บิท • กระต่าย","แร + บิท"],
-["S s","เอส / เสียง เซอะ","ตัวอักษร เอส","sun = ซัน • พระอาทิตย์","ซ + อั + น = ซัน"],
-["T t","ที / เสียง เทอะ","ตัวอักษร ที","tiger = ไท-เกอร์ • เสือ","ไท + เกอร์"],
-["U u","ยู / เสียง อั","ตัวอักษร ยู","up = อัพ • ขึ้น","อั + พ = อัพ"],
-["V v","วี / เสียง เวอะ","ตัวอักษร วี","violin = ไว-โอ-ลิน • ไวโอลิน","ไว + โอ + ลิน"],
-["W w","ดับ-เบิล-ยู / เสียง วะ","ตัวอักษร ดับเบิลยู","water = วอ-เทอร์ • น้ำ","วอ + เทอร์"],
-["X x","เอ็กซ์ / เสียง เอ็กซ์","ตัวอักษร เอ็กซ์","box = บ็อกซ์ • กล่อง","บ + ออ + กซ์ = บ็อกซ์"],
-["Y y","วาย / เสียง เยอะ","ตัวอักษร วาย","yes = เยส • ใช่","ย + เอ + ส = เยส"],
-["Z z","ซี / เสียง เซอะ","ตัวอักษร ซี","zebra = ซี-บร้า • ม้าลาย","ซี + บร้า"]
-]}
-]},
-{id:2,title:"เล่ม 2: สระสั้น + คำ CVC",desc:"คำ 3 ตัวอักษร อ่านแบบไทยทุกคำ + เสียง",lessons:[
-{title:"สระสั้น a = แอะ",note:"สูตร C-V-C = พยัญชนะ + สระ + พยัญชนะ",words:[
-["cat","แคท","แมว","C-A-T","ค + แอะ + ท = แคท"],
-["bat","แบท","ไม้ตี / ค้างคาว","B-A-T","บ + แอะ + ท = แบท"],
-["hat","แฮท","หมวก","H-A-T","ห + แอะ + ท = แฮท"],
-["map","แมพ","แผนที่","M-A-P","ม + แอะ + พ = แมพ"],
-["jam","แจม","แยม","J-A-M","จ + แอะ + ม = แจม"],
-["fan","แฟน","พัดลม","F-A-N","ฟ + แอะ + น = แฟน"]
-]},
-{title:"สระสั้น e i o u",note:"เปลี่ยนแค่สระกลาง คำก็เปลี่ยนเสียง",words:[
-["pen","เพน","ปากกา","P-E-N","พ + เอะ + น = เพน"],
-["bed","เบด","เตียง","B-E-D","บ + เอะ + ด = เบด"],
-["pig","พิก","หมู","P-I-G","พ + อิ + ก = พิก"],
-["six","ซิกซ์","เลขหก","S-I-X","ซ + อิ + กซ์ = ซิกซ์"],
-["pot","พอท","หม้อ","P-O-T","พ + ออ + ท = พอท"],
-["box","บ็อกซ์","กล่อง","B-O-X","บ + ออ + กซ์ = บ็อกซ์"],
-["cup","คัพ","ถ้วย","C-U-P","ค + อั + พ = คัพ"],
-["sun","ซัน","พระอาทิตย์","S-U-N","ซ + อั + น = ซัน"],
-["bus","บัส","รถเมล์","B-U-S","บ + อั + ส = บัส"],
-["fun","ฟัน","สนุก","F-U-N","ฟ + อั + น = ฟัน"]
-]}
-]},
-{id:3,title:"เล่ม 3: สระยาว + Magic e",desc:"e ท้ายคำ ทำให้สระตัวหน้าออกเสียงยาว",lessons:[
-{title:"Magic e",note:"cap (แคพ) + e = cape (เคพ) / kit + e = kite (ไคท์)",words:[
-["cake","เค้ก","เค้ก","C-A-K-E","เค้ + ก = เค้ก"],
-["name","เนม","ชื่อ","N-A-M-E","เน + ม = เนม"],
-["lake","เลค","ทะเลสาบ","L-A-K-E","เล + ค = เลค"],
-["bike","ไบค์","จักรยาน","B-I-K-E","ไบ + ค์ = ไบค์"],
-["five","ไฟว์","เลขห้า","F-I-V-E","ไฟ + ว์ = ไฟว์"],
-["home","โฮม","บ้าน","H-O-M-E","โฮ + ม = โฮม"],
-["nose","โนส","จมูก","N-O-S-E","โน + ส = โนส"],
-["cube","คิวบ์","ลูกบาศก์","C-U-B-E","คิว + บ์ = คิวบ์"]
-]},
-{title:"เทียบสระสั้น vs สระยาว",note:"อ่านคู่เทียบกัน จะจำได้เร็วขึ้น",words:[
-["hat / hate","แฮท / เฮท","หมวก / เกลียด","HAT / HATE","แอะ vs เอ (ยาว)"],
-["pin / pine","พิน / ไพน์","เข็มหมุด / ต้นสน","PIN / PINE","อิ vs ไอ (ยาว)"],
-["cub / cube","คับ / คิวบ์","ลูกสัตว์ / ลูกบาศก์","CUB / CUBE","อั vs คิว (ยาว)"],
-["pet / Pete","เพท / พีท","สัตว์เลี้ยง / ชื่อพีท","PET / PETE","เอะ vs อี (ยาว)"]
-]}
-]},
-{id:4,title:"เล่ม 4: Blends & Digraphs",desc:"ตัวอักษร 2 ตัว 1 เสียง",lessons:[
-{title:"Digraphs sh ch th ph wh",note:"sh = ช / ch = ช / th มี 2 เสียง / ph = ฟ / wh = ว",words:[
-["ship","ชิพ","เรือ","S-H-I-P","ช + อิ + พ = ชิพ"],
-["fish","ฟิช","ปลา","F-I-S-H","ฟ + อิ + ช = ฟิช"],
-["chair","แชร์","เก้าอี้","C-H-A-I-R","แช + ร์"],
-["chin","ชิน","คาง","C-H-I-N","ช + อิน = ชิน"],
-["this","ดิส","นี้ (เสียงสั่น)","T-H-I-S","ดิ + ส = ดิส"],
-["that","แดท","นั้น (เสียงสั่น)","T-H-A-T","แด + ท = แดท"],
-["think","ธิงค์","คิด (เสียงไม่สั่น)","T-H-I-N-K","ธิง + ค์"],
-["thank","แธงค์","ขอบคุณ","T-H-A-N-K","แธง + ค์"],
-["phone","โฟน","โทรศัพท์","P-H-O-N-E","โฟ + น = โฟน"],
-["photo","โฟ-โต้","รูปถ่าย","P-H-O-T-O","โฟ + โต้"],
-["whale","เวล","ปลาวาฬ","W-H-A-L-E","เว + ล = เวล"],
-["white","ไวท์","สีขาว","W-H-I-T-E","ไว + ท์ = ไวท์"]
-]},
-{title:"Blends",note:"ออกเสียง 2 ตัวควบกันเร็วๆ",words:[
-["black","แบล็ก","สีดำ","B-L-A-C-K","แบล + ก = แบล็ก"],
-["clock","คล็อก","นาฬิกา","C-L-O-C-K","คลอ + ก = คล็อก"],
-["flag","แฟล็ก","ธง","F-L-A-G","แฟล + ก = แฟล็ก"],
-["crab","แครบ","ปู","C-R-A-B","แคร + บ = แครบ"],
-["drum","ดรัม","กลอง","D-R-U-M","ดรั + ม = ดรัม"],
-["frog","ฟร็อก","กบ","F-R-O-G","ฟรอ + ก = ฟร็อก"],
-["stop","สต็อพ","หยุด","S-T-O-P","ส + ต็อพ = สต็อพ"],
-["star","สตาร์","ดาว","S-T-A-R","ส + ตาร์ = สตาร์"],
-["swim","สวิม","ว่ายน้ำ","S-W-I-M","ส + วิม = สวิม"]
-]}
-]},
-{id:5,title:"เล่ม 5: เสียงยาก + Diphthongs",desc:"ar er ir or ur / ou ow oi oy",lessons:[
-{title:"R-controlled",note:"เจอ r หลังสระ เสียงจะเปลี่ยน",words:[
-["car","คาร์","รถ","C-A-R","คา + ร์ = คาร์"],
-["star","สตาร์","ดาว","S-T-A-R","ส + ตาร์"],
-["bird","เบิร์ด","นก","B-I-R-D","เบิ + ร์ด = เบิร์ด"],
-["girl","เกิร์ล","เด็กหญิง","G-I-R-L","เกิ + ร์ล"],
-["fork","ฟอร์ก","ส้อม","F-O-R-K","ฟอ + ร์ก"],
-["turn","เทิร์น","เลี้ยว","T-U-R-N","เทิ + ร์น"],
-["nurse","เนิร์ส","พยาบาล","N-U-R-S-E","เนิ + ร์ส"]
-]},
-{title:"Diphthongs + oo",note:"oo มี 2 เสียง: สั้น book / ยาว moon",words:[
-["cloud","คลาวด์","เมฆ","C-L-O-U-D","คลา + วด์ = คลาวด์"],
-["mouth","เมาธ์","ปาก","M-O-U-T-H","เมา + ธ์"],
-["cow","คาว","วัว","C-O-W","คา + ว = คาว"],
-["now","นาว","ตอนนี้","N-O-W","นา + ว = นาว"],
-["coin","คอยน์","เหรียญ","C-O-I-N","คอย + น์"],
-["boy","บอย","เด็กชาย","B-O-Y","บอ + ย = บอย"],
-["book","บุ๊ก","หนังสือ","B-O-O-K","บุ + ก = บุ๊ก (สั้น)"],
-["look","ลุ๊ก","มอง","L-O-O-K","ลุ + ก = ลุ๊ก (สั้น)"],
-["moon","มูน","พระจันทร์","M-O-O-N","มู + น = มูน (ยาว)"],
-["food","ฟู้ด","อาหาร","F-O-O-D","ฟู + ด = ฟู้ด (ยาว)"],
-["rain","เรน","ฝน","R-A-I-N","เร + น = เรน"],
-["day","เดย์","วัน","D-A-Y","เด + ย์ = เดย์"],
-["see","ซี","เห็น","S-E-E","ซี"],
-["boat","โบ๊ท","เรือ","B-O-A-T","โบ + ท = โบ๊ท"]
-]}
-]},
-{id:6,title:"เล่ม 6: ประโยค + กฎสะกด",desc:"Sight Words + ประโยค อ่านแบบไทยทุกประโยค",lessons:[
-{title:"Sight Words 30 คำ",note:"คำเหล่านี้เจอบ่อยที่สุด จำคำอ่านไทยให้คล่อง",words:[
-["the","เดอะ","คำนำหน้านาม","THE","เดอ + ะ"],
-["and","แอนด์","และ","A-N-D","แอน + ด์"],
-["is","อิส","คือ / เป็น","I-S","อิ + ส"],
-["you","ยู","คุณ","Y-O-U","ยู"],
-["that","แดท","นั้น","T-H-A-T","แด + ท"],
-["it","อิท","มัน","I-T","อิ + ท"],
-["he","ฮี","เขา (ชาย)","H-E","ฮี"],
-["was","วอส","เคยเป็น","W-A-S","วอ + ส"],
-["for","ฟอร์","สำหรับ","F-O-R","ฟอ + ร์"],
-["on","ออน","บน","O-N","ออ + น"],
-["are","อาร์","คือ (พหูพจน์)","A-R-E","อาร์"],
-["with","วิธ","กับ","W-I-T-H","วิ + ธ"],
-["they","เดย์","พวกเขา","T-H-E-Y","เด + ย์"],
-["have","แฮฟ","มี","H-A-V-E","แฮ + ฟ"],
-["from","ฟรอม","จาก","F-R-O-M","ฟรอ + ม"],
-["this","ดิส","นี้","T-H-I-S","ดิ + ส"],
-["said","เซด","พูด (อดีต)","S-A-I-D","เซ + ด"],
-["will","วิล","จะ","W-I-L-L","วิ + ล"],
-["about","อะ-เบาท์","เกี่ยวกับ","A-B-O-U-T","อะ + เบาท์"],
-["when","เวน","เมื่อไหร่","W-H-E-N","เว + น"]
-]},
-{title:"อ่านประโยค + กฎสะกด",note:"กดฟังประโยค แล้วพูดตาม",words:[
-["I see a cat.","ไอ ซี อะ แคท","ฉันเห็นแมว","-","ไอ (ฉัน) ซี (เห็น) อะ (หนึ่ง) แคท (แมว)"],
-["The dog is big.","เดอะ ด็อก อิส บิก","หมาใหญ่","-","เดอะ ด็อก อิส บิก"],
-["I like red apples.","ไอ ไลก์ เรด แอ๊พ-เพิลส์","ฉันชอบแอปเปิลแดง","-","ไอ ไลก์ เรด แอ๊พ-เพิลส์"],
-["She can run fast.","ชี แคน รัน ฟาสต์","เธอวิ่งเร็ว","-","ชี แคน รัน ฟาสต์"],
-["We play every day.","วี เพลย์ เอฟ-วรี่ เดย์","เราเล่นทุกวัน","-","วี เพลย์ เอฟ-วรี่ เดย์"],
-["I can swim.","ไอ แคน สวิม","ฉันว่ายน้ำได้","-","ไอ แคน สวิม"]
-]}
-]}
-];
-let curBook=0, curLesson=0;
-function renderBooks(){
- document.getElementById('books').innerHTML=books.map((b,i)=>`<div class="card" onclick="openBook(${i})"><b>${b.title}</b><p>${b.desc}</p><button class="btn">เปิดอ่าน + ฟังเสียง →</button></div>`).join('');
-}
-function openBook(i){curBook=i;curLesson=0;document.getElementById('home').classList.add('hidden');document.getElementById('detail').classList.remove('hidden');renderLesson();window.scrollTo(0,0)}
-function goHome(){stopSpeak();document.getElementById('home').classList.remove('hidden');document.getElementById('detail').classList.add('hidden')}
-function renderLesson(){
- const b=books[curBook], l=b.lessons[curLesson];
- document.getElementById('content').innerHTML=`<div class="lesson"><h2>${b.title}</h2><p>บทที่ ${curLesson+1} / ${b.lessons.length}: <b>${l.title}</b></p><div class="note">${l.note}</div>
- <div class="audioBar">▶️ <button class="btnAudio" onclick="speakAll()">ฟังทุกคำในบทนี้</button> <button class="btnStop" onclick="stopSpeak()">⏹ หยุด</button> <label>ความเร็ว <select id="rate2" onchange="document.getElementById('rate').value=this.value"><option value="0.7">ช้า</option><option value="0.9" selected>ปกติ</option><option value="1.1">เร็ว</option></select></label></div>
- <h3>คำศัพท์ + คำอ่านไทย + เสียง</h3>${l.words.map((w,idx)=>`<div class="word" id="word-${idx}"><strong>${w[0]}</strong><div class="thai">อ่านว่า ${w[1]}</div><div><span class="spell">${w[3]}</span></div><div class="mean">${w[2]}</div><div class="how">แยกเสียง: ${w[4]}</div><div><button class="btnAudio" onclick="speakEN('${esc(w[0])}')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('${esc(w[1])}')">🔊 ฟังคำอ่านไทย</button></div></div>`).join('')}<div class="note" style="margin-top:14px">✏️ แบบฝึก: กด 🔊 ฟังอังกฤษ แล้วพูดตาม 3 รอบ จากนั้นปิดคำอ่านไทยแล้วลองอ่านเอง</div></div>`;
- // sync rate selects
- const r2=document.getElementById('rate2'); if(r2) r2.value=document.getElementById('rate').value;
-}
-function nextLesson(){stopSpeak();const b=books[curBook]; if(curLesson<b.lessons.length-1){curLesson++;renderLesson()} else if(curBook<books.length-1){openBook(curBook+1)} else alert('จบครบ 6 เล่มแล้ว เก่งมาก!')}
-function prevLesson(){stopSpeak();if(curLesson>0){curLesson--;renderLesson()} else if(curBook>0){openBook(curBook-1)}}
-function searchWord(){
- const q=document.getElementById('q').value.trim().toLowerCase();
- const box=document.getElementById('searchResult');
- if(!q){box.innerHTML='';return}
- let found=[];
- books.forEach(b=>b.lessons.forEach(l=>l.words.forEach(w=>{if(w[0].toLowerCase().includes(q)||w[1].includes(q)||w[2].includes(q)) found.push(w)})));
- box.innerHTML=found.length?`<div class="lesson"><h3>ผลค้นหา (${found.length})</h3>${found.map(w=>`<div class="word"><strong>${w[0]}</strong><div class="thai">อ่านว่า ${w[1]}</div><div class="mean">${w[2]}</div><div><button class="btnAudio" onclick="speakEN('${esc(w[0])}')">🔊 ฟังอังกฤษ</button><button class="btnThai" onclick="speakTH('${esc(w[1])}')">🔊 ฟังคำอ่านไทย</button></div></div>`).join('')}</div>`:`<div class="lesson">ไม่เจอคำนี้ ลองค้น แคท / ชิพ / เค้ก / แมว</div>`;
-}
-if('speechSynthesis' in window){ window.speechSynthesis.onvoiceschanged=()=>{}; }
-renderBooks();
-</script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script>
-</body></html>
+  </script>
+</body>
+</html>
